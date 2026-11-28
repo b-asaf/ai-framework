@@ -160,9 +160,11 @@ For any other git information not covered by that script, issue each git
 command as its own separate tool call — never chained.
 
 **Use the built-in tools for files, not the shell.** Read, list, search and write files and folders with
-the `read`, `glob`, `grep`, `write` and `edit` tools, never with shell commands (`Get-Content`,
+the `read`, `glob`, `grep`, `write` and `edit` tools, not with shell commands (`Get-Content`,
 `Get-ChildItem`, `Test-Path`, `New-Item`, `Select-String`, `cat`, `ls`, `findstr`, `mkdir`). The tools
-need no shell permission; a shell command that is not pre-approved stops the session with a prompt.
+need no shell permission. If a shell command is unavoidable, the read-only ones (`Get-ChildItem`,
+`Test-Path`, `Get-Content`, `Select-String`) and `New-Item -ItemType Directory` are pre-approved; any other
+shell command that changes files is not, and stops the session with a prompt.
 </rule>
 
 <rule id="2" name="branch-before-write">

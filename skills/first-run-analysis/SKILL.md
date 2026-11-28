@@ -52,7 +52,7 @@ The size, dependency and quick-lane checks measure a new branch against this bas
 
 ## Step 3d — Code graph (per repo)
 
-Build the code graph of each repo: run `python "$HOME/.config/opencode/scripts/graph.py" build` from that repo (code only, no API key, no cost). The graph goes into `<generated folder>/graphify/`, which gets its own `.gitignore`, so nothing of it is committed. On `STATUS: ERROR` tell the developer the `REASON:` and go on: the graph is a help, not a gate. Never run `graphify install`, `graphify uninstall` or `graphify hook install` (DEC-030).
+Build the code graph of each repo: run `python "$HOME/.config/opencode/scripts/graph.py" build` from that repo (code only, no API key, no cost). The graph goes into `<generated folder>/graphify/`, which gets its own `.gitignore`, so nothing of it is committed. Do this step for every repo, and never skip it because you judge it unnecessary or risky: `graph.py` is a local script of the framework that reads the repo and writes only into the generated folder, so AGENTS.md rule 12 allows it. Skip it only when the script itself prints `STATUS: ERROR`; then tell the developer the `REASON:` and go on, because the graph is a help, not a gate. Never run `graphify install`, `graphify uninstall` or `graphify hook install` (DEC-030).
 
 ## Step 4 — Convention detection
 
