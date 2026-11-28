@@ -80,7 +80,10 @@ investigating — give grounded, hallucination-free answers.
 Once the current PR's work is done (Steps 6–9 all PASS) — commit, push, and
 open the PR/MR automatically. Do not stop for approval first.
 
-1. Run: `git add .` → `git commit -m "<type(scope): description>"`.
+1. Run: `git add <the files this PR created or changed>` → `git commit -m "<type(scope): description>"`.
+   Stage by path, using the paths from `git status`: never stage everything with `.` or `-A`. A file that
+   does not belong to this PR (a key, a binary, a local config) stays out of the commit; mention it in
+   the notification.
 2. Load the `pr-provider` skill and run its script (`scripts/open-draft-pr.py`).
    The script — not you — detects the provider (GitHub, GitLab, Azure DevOps),
    pushes the branch, and opens the PR/MR as a draft. Do **not** run `git push`,
@@ -155,6 +158,11 @@ never falls through to the `ask`/`deny` fallback.
 
 For any other git information not covered by that script, issue each git
 command as its own separate tool call — never chained.
+
+**Use the built-in tools for files, not the shell.** Read, list, search and write files and folders with
+the `read`, `glob`, `grep`, `write` and `edit` tools, never with shell commands (`Get-Content`,
+`Get-ChildItem`, `Test-Path`, `New-Item`, `Select-String`, `cat`, `ls`, `findstr`, `mkdir`). The tools
+need no shell permission; a shell command that is not pre-approved stops the session with a prompt.
 </rule>
 
 <rule id="2" name="branch-before-write">

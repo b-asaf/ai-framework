@@ -15,7 +15,7 @@ permission:
     "git branch": allow
     "git branch *": allow
     "git checkout -b *": allow
-    "git add .": allow
+    "git add *": allow
     "git commit *": allow
     "python *scripts*open-draft-pr.py*": allow
     "python3 *scripts*open-draft-pr.py*": allow
@@ -286,7 +286,7 @@ Route to `@gatekeeper`. If any check fails, rerun the relevant agent and recheck
 Once gatekeeper reports all PASS:
 1. Confirm whether `docs/` needs updating — if yes, update before handoff.
 2. Commit, then push and open the PR/MR — no approval wait (see AGENTS.md
-   Check 4): `git add .` → `git commit -m "<prefix>: <description>"` (add `-m "Dependency-Approved: <package> <version>"` if the developer approved a dependency change in this task), then
+   Check 4): `git add <the files this PR created or changed>` (by path, never `.` or `-A`) → `git commit -m "<prefix>: <description>"` (add `-m "Dependency-Approved: <package> <version>"` if the developer approved a dependency change in this task), then
    load the `pr-provider` skill and run its script (`open-draft-pr.py`), which
    detects the provider, pushes, and opens the draft PR/MR. Never push or call
    a provider API yourself. Report from the script's `STATUS:` line.

@@ -87,7 +87,7 @@ and the API calls are code, not model judgment: GitLab opens the MR through
 `git push` options, GitHub and Azure DevOps through their REST APIs.
 
 ```bash
-git add .
+git add src/users/export-csv.ts   # the files of this PR, never everything
 git commit -m "fix(users): resolve CSV export click handler not firing"
 python open-draft-pr.py --title "fix(users): resolve CSV export click handler not firing"
 ```

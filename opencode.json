@@ -7,6 +7,10 @@
   "permission": {
     "bash": {
       "*": "ask",
+      "python *scripts*git-context.py*": "allow",
+      "python3 *scripts*git-context.py*": "allow",
+      "python *scripts*graph.py*": "allow",
+      "python3 *scripts*graph.py*": "allow",
       "git status": "allow",
       "git log *": "allow",
       "git diff *": "allow",
@@ -28,7 +32,17 @@
       "glab mr merge*": "deny",
       "glab mr create*": "deny"
     },
-    "edit": "ask",
-    "write": "allow"
+    "edit": {
+      "*": "ask",
+      "*.ai-framework/*": "allow",
+      "*.ai-framework\\*": "allow",
+      "*CONTEXT.md": "allow",
+      "*_opencode.json": "allow"
+    },
+    "write": "allow",
+    "external_directory": {
+      "*": "ask",
+      "*ai-framework*": "allow"
+    }
   }
 }

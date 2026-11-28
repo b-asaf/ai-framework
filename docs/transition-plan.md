@@ -533,6 +533,8 @@ Checked at the Phase 2 gate and again at 4.5. A phase that breaks one is a reaso
 
 21. **Code graph (S.13).** Decided 2026-11-26 (DEC-030): the framework runs graphify itself and does not use its git hooks or installers. `scripts/graph.py` builds and updates the graph in `<generated folder>/graphify/` (code only, ignored by git through its own `.gitignore`), first-run builds it, the orchestrator updates it at the start of a task, and the architect, the code-reviewer and the implementers query it through the `code-graph` skill. `setup.py` installs the CLI with uv. Supersedes the git-hooks part of decision #12 and DEC-022.
 
+22. **Permissions of the default agent, and staging by path.** Decided 2026-11-28 (DEC-031): first-run runs under OpenCode's default `build` agent, which gets only the global `opencode.json`, so that file allows the helper scripts, edits of the generated folder, `CONTEXT.md` and `_opencode.json`, and reads of the framework folder; `.ai-framework.json` still asks. Check 4 stages the files of the PR by path, and the framework does not handle key files such as `.jks` (the developer does, per repository).
+
 ## 10. What is not changing
 
 Phase S (S.3 to S.5) may change `skills/`, `commands/`, `instructions/`, `scripts/` and the agent set, each only through a committed DEC. The list below is what stays unless such a DEC says otherwise.
