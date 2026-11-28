@@ -22,7 +22,7 @@
 
 1. The global `opencode.json` allows, after the catch-alls: `python *scripts*git-context.py*` and `python *scripts*graph.py*` (and `python3`); edits of `*.ai-framework/*` (and its backslash form), `*CONTEXT.md` and `*_opencode.json`; and `external_directory` for `*ai-framework*`.
 2. `.ai-framework.json` still asks once per project: its commands run on every push, so the developer reviews them.
-3. No PowerShell cmdlet is allowed. AGENTS.md rule 1 tells agents to use `read`, `glob`, `grep`, `write` and `edit` instead.
+3. AGENTS.md rule 1 tells agents to prefer `read`, `glob`, `grep`, `write` and `edit` over shell commands. Amended after the first bta-frontend session: the model still ran 12 PowerShell commands, so the read-only cmdlets `Get-ChildItem`, `Test-Path`, `Get-Content`, `Select-String`, `Select-Object`, `Write-Output` and `Out-Null`, and `New-Item -ItemType Directory`, are allowed too. `Get-Content` and `Select-String` on `.env` files are denied. Every other shell command still asks, and `external_directory` allows the framework's link folder `~/.config/opencode`.
 4. Check 4 and Step 10 stage the files of the PR by path (`git add <files>`), never `.` or `-A`; the orchestrator's allow line is `git add *`. A file that does not belong to the PR stays out and is mentioned. The framework adds no check for key files (the developer's decision).
 
 ## Reasoning
@@ -34,6 +34,7 @@
 
 ## Consequences
 
+- Trade-off of the cmdlet allows: `Get-Content` and `Select-String` read files anywhere without the `external_directory` check (inferred); only `.env` files are denied. A prompt injection could use them to read a secret outside the project. It keeps first-run free of prompts.
 - After pulling, restart OpenCode. The global config is a link into the framework folder, so nothing else is needed.
 - Evidence: `tests/test_permission_text.py` and `tests/test_opencode_config.py`.
 - Husky repositories (the framework gate does not run there) are a separate decision.

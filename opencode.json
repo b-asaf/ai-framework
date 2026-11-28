@@ -11,6 +11,16 @@
       "python3 *scripts*git-context.py*": "allow",
       "python *scripts*graph.py*": "allow",
       "python3 *scripts*graph.py*": "allow",
+      "Get-ChildItem *": "allow",
+      "Test-Path *": "allow",
+      "Get-Content *": "allow",
+      "Select-String *": "allow",
+      "Select-Object *": "allow",
+      "Write-Output *": "allow",
+      "Out-Null": "allow",
+      "New-Item -ItemType Directory *": "allow",
+      "Get-Content *.env*": "deny",
+      "Select-String *.env*": "deny",
       "git status": "allow",
       "git log *": "allow",
       "git diff *": "allow",
@@ -42,7 +52,9 @@
     "write": "allow",
     "external_directory": {
       "*": "ask",
-      "*ai-framework*": "allow"
+      "*ai-framework*": "allow",
+      "*/.config/opencode/*": "allow",
+      "*\\.config\\opencode\\*": "allow"
     }
   }
 }
