@@ -418,7 +418,7 @@ Make sure your own working tree is clean first so nothing of yours leaks into th
 | `refactor-planner`        | "Plan a refactor of X" | Safe incremental refactor plan before any code changes                                      |
 | `web-research-specialist` | "Search the web for X" | External research — Rule 12 means it never fires on its own, always needs your confirmation |
 
-**Skills you trigger:** see the [human-invoked skills table](#skills--you-trigger-human-invoked) — `excalidraw-sequence-diagram`, `improve-codebase-architecture`, `caveman`, `handoff`, `zoom-out`, `first-run-analysis`, `repo-topology`.
+**Skills you trigger:** see the [human-invoked skills table](#skills--you-trigger-human-invoked) — `excalidraw-sequence-diagram`, `improve-codebase-architecture`, `caveman`, `handoff`, `zoom-out`, `repo-topology`; for the first-run scan use the `/first-run` command (it loads `first-run-analysis`).
 
 **Standalone CLI tools** (run from your terminal, not through the agent):
 
@@ -566,7 +566,7 @@ or by telling the orchestrator directly:
 | `caveman`                         | "Be brief" / "caveman mode"                  | Compressed output — also fires automatically at budget threshold                      |
 | `handoff`                         | "Handoff" / `/handoff`                       | Session compact — also fires automatically at budget threshold                        |
 | `zoom-out`                        | "Zoom out" / "orient me"                     | Orientation map — also fires automatically on first session                           |
-| `first-run-analysis`              | "Re-scan the project"                        | Manual refresh of project-overview (auto-fires on `[XXX]`)                            |
+| `first-run-analysis`              | "Re-scan the project" or `/first-run`                        | Manual refresh of project-overview (auto-fires on `[XXX]`)                            |
 | `repo-topology`                   | "Detect the topology"                        | Manual topology re-detection (auto-fires during first-run)                            |
 
 ---

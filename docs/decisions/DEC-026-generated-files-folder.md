@@ -1,7 +1,7 @@
 # DEC-026 — One folder for the files the framework generates in a project
 
 **Status:** Accepted
-**Date:** 2026-11-20
+**Date:** 2026-11-22
 
 ## Context
 

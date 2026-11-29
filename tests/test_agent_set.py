@@ -7,7 +7,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 IMPLEMENTERS = ("api", "backend", "db", "frontend", "frontend-error-fixer", "ui")
 TEXT_FOLDERS = ("agents", "commands", "instructions", "skills")
-OLD_STACK = "project-overview/sub/stack.md"
+OLD_STACK = "sub/stack.md"
 
 
 def read(path):

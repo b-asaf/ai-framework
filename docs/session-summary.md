@@ -130,7 +130,7 @@ git commands) is stale relative to the current `AGENTS.md` and predates the
 **Skill loading:** orchestrator reads `skills/skill-routing/skill-rules.json` at task start.
 
 **project-overview sub-files:**
-- `sub/stack.md` — every agent, every task
+- `stack.md` (in `project-overview/`, not in `sub/`) — every agent, every task
 - `sub/patterns.md` — implementation agents + reviewers
 - `sub/topology.md` — orchestrator + architect only
 - `sub/tooling.md` — code-reviewer + first-run only
