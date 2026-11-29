@@ -101,7 +101,7 @@ If the summary has no lane line, or says `Lane: regular`, apply every item as wr
       architectural fact not yet recorded in `project-overview/sub/*.md`
 - [ ] If yes — report the proposed update to the orchestrator instead of writing it directly:
   - New pattern/convention → propose appending to `sub/patterns.md`
-  - New stack detail, command, or gotcha → propose appending to `sub/stack.md`
+  - New stack detail, command, or gotcha → propose appending to `stack.md`
   - New topology/service fact → propose appending to `sub/topology.md`
   - New tooling/CI/hook fact → propose appending to `sub/tooling.md`
   - New localization fact → propose appending to `sub/localization.md`

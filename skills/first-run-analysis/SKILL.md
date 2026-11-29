@@ -1,6 +1,6 @@
 ---
 name: first-run-analysis
-description: Runs automatically when project-overview is empty or contains [XXX] (via AGENTS.md Check 1 and Rule 4). Also manually invokable when the developer wants to refresh the project scan.
+description: Loaded by the `/first-run` command and by the orchestrator when project-overview is empty or contains [XXX] (via AGENTS.md Check 1 and Rule 4). To refresh the project scan the developer uses `/first-run`, not this skill by name.
 ---
 
 ## Quick reference

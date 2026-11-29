@@ -1,7 +1,6 @@
 ---
 name: handoff
-description: User-invoked. Compacts the current session into a handoff document and appends to docs/session-summary.md. Invoke when a session is getting long, switching context, or ending work mid-task.
-disable-model-invocation: true
+description: Compacts the current session into a handoff document and appends to docs/session-summary.md. Loaded when a session is getting long, switching context or ending work mid-task, and automatically at the context budget threshold (AGENTS.md rule 14).
 ---
 
 ## Quick reference

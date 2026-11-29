@@ -1,7 +1,6 @@
 ---
 name: zoom-out
 description: Orientation map for an unfamiliar or mature codebase. Auto-triggered by the orchestrator at the start of the first session on a project (after first-run analysis completes) and after long gaps between sessions. Also manually invokable at any time.
-disable-model-invocation: true
 ---
 
 ## Quick reference

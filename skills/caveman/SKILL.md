@@ -1,7 +1,6 @@
 ---
 name: caveman
-description: User-invoked. Ultra-compressed output mode — drops filler, keeps accuracy. Invoke when the developer asks for brevity or the session is getting slow.
-disable-model-invocation: true
+description: Ultra-compressed output mode — drops filler, keeps accuracy. Loaded when the developer asks for brevity or the session is getting slow, and automatically at the context budget threshold (AGENTS.md rule 14).
 ---
 
 ## Quick reference
