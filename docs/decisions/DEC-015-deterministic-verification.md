@@ -46,6 +46,7 @@ Comparison is per task, not by averages. A task with an "unknown" baseline value
 - **Gatekeeper classification (step 3A.1):** done 2026-11-03, see the table below.
 - **Pipeline experiment outcome (after Phase 3C):** keep, replace with a declarative definition, or remove, with the evidence.
 - **Soak verdict (step 4.5):** keep, extend or revert, based on 5 real PRs compared with the baseline. It includes the gatekeeper comparison that replaces the separate replay of 3A.4 (decided 2026-11-06): the judgment items let no more defects escape than the baseline did; then decide whether the tier can drop.
+- **Soak baseline and the Phase 2 gate (decided 2026-11-29):** no private baseline file with past tasks was found, so the first soak PRs set the baseline and the comparison starts from there; the verdict is weaker for it and says so. Schema validity of 90 to 100% by model (E9: 100%, 95%, 90%; retest: 9, 8 and 8 of 9, the undiagnosed failures explained by F58 and F59) is accepted as "at or near 100%", with no rerun. The Gemini family stays open (decision #13): the developer decides later, and no waiver is recorded.
 
 ### Gatekeeper classification (step 3A.1, 2026-11-03)
 
