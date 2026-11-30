@@ -54,6 +54,16 @@ The size, dependency and quick-lane checks measure a new branch against this bas
 
 Build the code graph of each repo: run `python "$HOME/.config/opencode/scripts/graph.py" build` from that repo (code only, no API key, no cost). The graph goes into `<generated folder>/graphify/`, which gets its own `.gitignore`, so nothing of it is committed. Do this step for every repo, and never skip it because you judge it unnecessary or risky: `graph.py` is a local script of the framework that reads the repo and writes only into the generated folder, so AGENTS.md rule 12 allows it. Skip it only when the script itself prints `STATUS: ERROR`; then tell the developer the `REASON:` and go on, because the graph is a help, not a gate. Never run `graphify install`, `graphify uninstall` or `graphify hook install` (DEC-030).
 
+## Step 3e — Git host access (per repo)
+
+Check that the framework can reach the git host of each repo: run `python "$HOME/.config/opencode/scripts/provider-access.py" check` from that repo. Add `--url <URL>` only when the developer's prompt names a URL of the git host (a work item, an issue or a PR); the script refuses every host that is not the remote's host or a known git host, and never reads a token for it. The script finds the provider from the remote (GitHub, GitLab or Azure DevOps), reads the token variable of that provider and makes one read-only call. It prints only `STATUS:`, never the token.
+
+- `STATUS: OK`: say in the summary that access to `<PROVIDER>` is verified.
+- `NO_TOKEN` or `TOKEN_REJECTED`: tell the developer the `VARIABLE:`, the `SCOPES:` and the `HOW:` line, in your own words, and go on. **Never ask the developer to paste a token into the chat, never echo one, and never write one into a file.** The developer sets the variable in their own terminal and restarts OpenCode.
+- `UNREACHABLE`, `REFUSED_HOST`, `UNKNOWN_PROVIDER` or `ERROR`: report the `REASON:` and go on.
+
+Do this step for every repo, and never skip it because you judge it unnecessary or risky (AGENTS.md rule 12 allows the framework's provider scripts). Skip it only when the script itself cannot run. The check performs no write on the git host; later steps that comment on PRs or change work items ask the developer before each write (DEC-033).
+
 ## Step 4 — Convention detection
 
 Detect:
@@ -110,6 +120,8 @@ Stack: BE [lang/framework]  |  FE [framework]
 
 Files updated: project-overview ✅  _opencode.json ✅  CONTEXT.md ✅  .ai-framework.json ✅
 [📋 refactoring-plan.md generated] ← only if applicable
+
+Git host access: [<provider>: verified / token missing / not checked]
 
 Ready. What would you like to do first?
 ```

@@ -243,7 +243,10 @@ If a task appears to require MCP, stop and tell the developer — never attempt 
 Operate only within the current repository directory. Do not reach outside the
 repo boundary: no HTTP requests, no external API calls, no cloud service calls,
 no writes outside the working directory. The environment is intentionally isolated.
-If a task requires external access, stop and flag it to the developer.
+If a task requires external access, stop and flag it to the developer. The one exception is the framework's own
+provider scripts (`scripts/open-draft-pr.py`, `scripts/provider-access.py`): they call only the git host of this
+repository (or a known host the developer named), through code that never prints a token. An agent never makes
+such a call itself.
 </rule>
 
 <rule id="13" name="no-routine-narration">
