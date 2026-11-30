@@ -1,0 +1,39 @@
+# DEC-033 — Git host access for the framework
+
+**Status:** Accepted (part A built; parts B and C proposed)
+**Date:** 2026-11-29
+
+## Context
+
+- The developer wants first-run to check that the framework can reach the git host of the repository (GitHub, GitLab or Azure DevOps), from the `.git` remote or from a URL in the prompt, so that the framework can read work items or issues and change their status, open draft PRs and write comments on other PRs.
+- Already there: `scripts/open-draft-pr.py` detects the provider and opens the developer's own draft PR. It reads `GITHUB_TOKEN` or `GH_TOKEN`, and `ADO_PAT` or `AZURE_DEVOPS_EXT_PAT`; GitLab needs no token there (push options). AGENTS.md and the `pr-provider` skill forbid asking for a token in chat or printing one.
+- AGENTS.md rule 12 forbids HTTP requests and external API calls, which `open-draft-pr.py` already does; a model once skipped the graph step citing that rule.
+- A URL in a prompt is untrusted input: sending a token to the host it names would let a prompt injection steal the token.
+
+## Options considered
+
+- **A: the agent asks for the token and passes it on.** Rejected: the token would be in the chat and in the model's context.
+- **B: the developer sets an environment variable; a framework script reads it and calls the host.** Chosen.
+- **C: use `gh`, `glab` or `az` CLIs.** Rejected: more tools to install, and three different interfaces.
+
+## Decision
+
+1. **Token.** The developer creates the token in the git host and sets an environment variable in their own terminal; the agent never asks for it in chat and never writes it anywhere. Variables: `GITHUB_TOKEN` or `GH_TOKEN`; `ADO_PAT` or `AZURE_DEVOPS_EXT_PAT`; `GITLAB_TOKEN` (new name, to be confirmed against other tools).
+2. **Check (part A, built).** `scripts/provider-access.py check [--url URL]` finds the provider with the detection of `open-draft-pr.py`, reads that provider's variable and makes one read-only call (`GET /user` on GitHub and GitLab, `GET _apis/projects?$top=1` on Azure DevOps). It prints `STATUS`, `PROVIDER`, `HOST`, `VARIABLE`, `SCOPES`, `REASON` and `HOW`, never a token or a response body, follows no redirect and has no write call. First-run runs it per repo as Step 3e. The check proves that the token is valid; it does not verify its scopes.
+3. **Host check.** A `--url` must be https and its host must be the remote's host or `github.com`, `dev.azure.com`, `gitlab.com` or `*.visualstudio.com` (no port on the known hosts). Any other host is refused and no token is read. A self-hosted server works through the remote's host, with `git config ai-framework.provider` when its name does not say which provider it is.
+4. **Writes ask first.** Comments on other people's PRs and status changes of work items or issues are visible to others, so the agent asks the developer before each one. Opening the developer's own draft PR stays automatic (AGENTS.md Check 4).
+5. **Work items follow the repo's provider.** A repository is on one provider: work items on Azure DevOps, issues on GitHub and GitLab.
+6. **Rule 12.** The framework's own provider scripts may call the git host of the repository (or a known host the developer named); an agent never makes such a call itself.
+7. **Parts.** A: the check and the first-run step (this PR). B: a script that comments on a PR. C: a script that reads a work item or issue and changes its status. B and C each get a script, tests with a fake host, and the same host check.
+
+## Reasoning
+
+1. **Agent or deterministic?** Deterministic: the script decides provider, host and token; the agent only reports what the script prints.
+2. **Trade-off.** The token lives in the developer's environment, so every process they start can read it; scoping the token narrowly is the developer's job. Scopes (Azure DevOps: Code and Work Items, read and write; GitHub: pull requests and issues, write; GitLab: `api`) are from memory and are checked against the provider documentation before parts B and C.
+3. **Not verified.** Azure DevOps on-prem URL layouts beyond the tested ones, and GitHub fine-grained tokens against `GET /user`, were not tried on a real host.
+
+## Consequences
+
+- The default agent may run the script (`python *scripts*provider-access.py*` in the global `opencode.json`).
+- Evidence: `tests/test_provider_access.py` (the script with a stand-in for the network, and the text guards).
+- A husky repository is not affected: this check does not use git hooks.
