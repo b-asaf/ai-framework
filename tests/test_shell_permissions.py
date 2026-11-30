@@ -26,6 +26,17 @@ ALLOWED = [
 ]
 DENIED = ['Get-Content .env', 'Get-Content D:\\BTA\\bta-backend\\.env.local', 'Select-String -Path .env -Pattern x']
 ASKED = ['Remove-Item -Recurse foo', 'New-Item -ItemType File x.txt', 'Set-Content a.txt hi', 'curl http://example.com']
+ENV_READS = [
+    'Get-Content env:ADO_PAT', 'Get-ChildItem env:', 'Get-ChildItem Env:\\', 'Test-Path env:GITHUB_TOKEN',
+    'Write-Output "$env:ADO_PAT"', 'Write-Output $ENV:GITLAB_TOKEN', 'Select-String -Path env:X -Pattern a',
+    'Get-ChildItem HKCU:\\Environment', 'Get-Content HKLM:\\Software',
+    'Write-Output ([Environment]::GetEnvironmentVariable("ADO_PAT","User"))',
+    'Write-Output (Get-Content .env)', 'Write-Output (Select-String -Path .env -Pattern x)',
+]
+SECRET_RULES = [
+    "*Get-Content*.env*", "*Select-String*.env*", "*env:*", "*Env:*", "*ENV:*",
+    "*HKCU:*", "*HKLM:*", "*GetEnvironmentVariable*", "*Environment]::*",
+]
 
 
 def matches(pattern, text):
@@ -58,6 +69,17 @@ class ShellPermissions(unittest.TestCase):
         for command in DENIED:
             with self.subTest(command=command):
                 self.assertEqual(decide(self.bash, command), "deny")
+
+    def test_environment_and_registry_reads_are_denied(self):
+        for command in ENV_READS:
+            with self.subTest(command=command):
+                self.assertEqual(decide(self.bash, command), "deny")
+
+    def test_the_secret_denies_are_the_last_rules_so_nothing_overrides_them(self):
+        self.assertEqual(list(self.bash)[-len(SECRET_RULES):], SECRET_RULES)
+        for rule in SECRET_RULES:
+            with self.subTest(rule=rule):
+                self.assertEqual(self.bash[rule], "deny")
 
     def test_commands_that_change_files_still_ask(self):
         for command in ASKED:

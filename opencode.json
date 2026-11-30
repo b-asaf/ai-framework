@@ -42,7 +42,16 @@
       "gh pr merge*": "deny",
       "gh pr create*": "deny",
       "glab mr merge*": "deny",
-      "glab mr create*": "deny"
+      "glab mr create*": "deny",
+      "*Get-Content*.env*": "deny",
+      "*Select-String*.env*": "deny",
+      "*env:*": "deny",
+      "*Env:*": "deny",
+      "*ENV:*": "deny",
+      "*HKCU:*": "deny",
+      "*HKLM:*": "deny",
+      "*GetEnvironmentVariable*": "deny",
+      "*Environment]::*": "deny"
     },
     "edit": {
       "*": "ask",

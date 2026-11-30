@@ -34,7 +34,7 @@
 
 ## Consequences
 
-- Trade-off of the cmdlet allows: `Get-Content` and `Select-String` read files anywhere without the `external_directory` check (inferred); only `.env` files are denied. A prompt injection could use them to read a secret outside the project. It keeps first-run free of prompts.
+- Trade-off of the cmdlet allows: `Get-Content` and `Select-String` read files anywhere without the `external_directory` check (inferred); only `.env` files are denied. A prompt injection could use them to read a secret outside the project. It keeps first-run free of prompts. Amended 2026-11-30: once the tokens of DEC-033 are set in the environment, those cmdlets could print them (`Get-Content env:ADO_PAT`, `Get-ChildItem HKCU:\Environment`, `Write-Output (Get-Content .env)`), so the last rules of the bash block deny `.env` reads inside any command, `env:`, `HKCU:` and `HKLM:` paths and `GetEnvironmentVariable`. Not verified: whether OpenCode matches patterns case-insensitively (three spellings are listed), and commands nested in other commands. Permissions are a guardrail against model mistakes, not a security boundary: an allowed command can be abused, so the token scopes and expiry stay the real limit.
 - After pulling, restart OpenCode. The global config is a link into the framework folder, so nothing else is needed.
 - Evidence: `tests/test_permission_text.py` and `tests/test_opencode_config.py`.
 - Husky repositories (the framework gate does not run there) are a separate decision.
