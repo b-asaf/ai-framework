@@ -37,3 +37,4 @@
 - The default agent may run the script (`python *scripts*provider-access.py*` in the global `opencode.json`).
 - Evidence: `tests/test_provider_access.py` (the script with a stand-in for the network, and the text guards).
 - A husky repository is not affected: this check does not use git hooks.
+- The default agent cannot print the token variables through its allowed cmdlets (DEC-031, amended 2026-11-30).
