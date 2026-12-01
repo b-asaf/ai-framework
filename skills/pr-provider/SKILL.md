@@ -34,6 +34,14 @@ description: Pushes the current branch and opens a draft PR/MR on GitHub, GitLab
 | 1 | `PUSH_FAILED` | Nothing was pushed. Relay `REASON:` (e.g. no `origin` remote). When `REASON:` starts with `Blocked by the pre-push hook`, a code check rejected the push: see the rule below. |
 | 2 | `USAGE_ERROR` | The script refused to run (e.g. on `main`). Fix the cause; do not work around it. |
 
+## Commenting on another pull request (Azure DevOps so far)
+
+- **Only when the developer asks.** Never comment on a pull request on your own initiative.
+- Write the comment text to a file (for example `.ai-framework/comment.txt`) with the write tool, and show the developer the full text in the chat first.
+- Run `python "$HOME/.config/opencode/scripts/provider-write.py" comment --pr <number or the PR URL> --text-file .ai-framework/comment.txt`. OpenCode asks the developer before it runs: that prompt is the approval. Never try to avoid it (no other command, no renamed file, no `curl`), and never write a token into the text.
+- `--dry-run` shows the endpoint and the text without sending anything; it asks too.
+- `STATUS: OK` gives the `THREAD:` and `PR_URL:`. For `NO_TOKEN`, `TOKEN_REJECTED`, `REJECTED` or `UNREACHABLE`, relay the `REASON:` (and the `VARIABLE:` for a missing token) and do not retry.
+
 ## Rules
 
 - Never ask the developer to paste a token into chat. Missing credentials are fixed by them setting an environment variable in their own shell; the script already tells you which one.

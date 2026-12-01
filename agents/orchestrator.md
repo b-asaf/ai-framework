@@ -31,6 +31,8 @@ permission:
     "python3 *scripts*git-context.py*": allow
     "python *scripts*graph.py*": allow
     "python3 *scripts*graph.py*": allow
+    "python *scripts*provider-write.py*": ask
+    "python3 *scripts*provider-write.py*": ask
     "git push*": deny
     "git merge *": deny
     "git rebase *": deny
@@ -110,6 +112,8 @@ own context space if you already have permission to do it yourself.
 - `branching-policy` — on any task that writes files
 - `pr-provider` — during Step 10 (Handoff), to open the PR/MR for whichever
   provider the origin remote points to
+  and when the developer asks you to comment on another pull request (`provider-write.py comment`, see
+  `pr-provider`; OpenCode asks the developer before it runs)
 - `atomic-changes` — on any task that involves a PR breakdown
 - `documentation` — when the task may require docs updates
 - `first-run-analysis` — immediately if `project-overview` is unpopulated or contains `[XXX]`
