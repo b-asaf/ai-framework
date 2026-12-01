@@ -21,6 +21,7 @@
       "Write-Output *": "allow",
       "Out-Null": "allow",
       "New-Item -ItemType Directory *": "allow",
+      "*provider-write.py*": "ask",
       "Get-Content *.env*": "deny",
       "Select-String *.env*": "deny",
       "git status": "allow",

@@ -1,6 +1,6 @@
 # DEC-033 — Git host access for the framework
 
-**Status:** Accepted (part A built; parts B and C proposed)
+**Status:** Accepted (parts A and B built; part C proposed)
 **Date:** 2026-11-29
 
 ## Context
@@ -26,6 +26,7 @@
 6. **Rule 12.** The framework's own provider scripts may call the git host of the repository (or a known host the developer named); an agent never makes such a call itself.
 7. **Parts.** A: the check and the first-run step (this PR). B: a script that comments on a PR. C: a script that reads a work item or issue and changes its status. B and C each get a script, tests with a fake host, and the same host check.
 8. **Probe (read-only, before parts B and C).** `provider-access.py probe [--work-item N]` runs against the developer's own Azure DevOps server and every call is a GET: the API version that answers, the process template, the work item types with their states, whether a PR list and a PR's comment threads can be read (counts only), and optionally the type and state of one work item. It shows what parts B and C must handle before they write anything. It cannot prove write scopes; only a write does, and writes ask first. GitHub and GitLab are not covered yet.
+9. **Comments (part B, built).** `scripts/provider-write.py comment --pr <number or URL> --text-file F [--dry-run]` posts one plain comment (no thread status, so it cannot block a comment-resolution policy) to a pull request, Azure DevOps first. Writes are in their own script, and no allow line names it: the global `opencode.json` has an ask rule after the allow lines (the allow line of `provider-access.py` also matches a command that merely names that file), the orchestrator has ask lines, and the other agents already ask, so OpenCode prompts before every write and the prompt shows the command. The text comes from a file, a URL from a prompt gets the host check of point 3, no redirect is followed (tested against a real local server), and a text that contains the token is refused. Not verified: the comment body on the developer's server and the token's write scope; the first real comment shows both.
 
 ## Reasoning
 
