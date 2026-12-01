@@ -25,6 +25,7 @@
 5. **Work items follow the repo's provider.** A repository is on one provider: work items on Azure DevOps, issues on GitHub and GitLab.
 6. **Rule 12.** The framework's own provider scripts may call the git host of the repository (or a known host the developer named); an agent never makes such a call itself.
 7. **Parts.** A: the check and the first-run step (this PR). B: a script that comments on a PR. C: a script that reads a work item or issue and changes its status. B and C each get a script, tests with a fake host, and the same host check.
+8. **Probe (read-only, before parts B and C).** `provider-access.py probe [--work-item N]` runs against the developer's own Azure DevOps server and every call is a GET: the API version that answers, the process template, the work item types with their states, whether a PR list and a PR's comment threads can be read (counts only), and optionally the type and state of one work item. It shows what parts B and C must handle before they write anything. It cannot prove write scopes; only a write does, and writes ask first. GitHub and GitLab are not covered yet.
 
 ## Reasoning
 
