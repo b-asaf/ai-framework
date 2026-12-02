@@ -312,7 +312,7 @@ class Text(unittest.TestCase):
     def test_the_decision_records_part_b(self):
         text = self.read("docs/decisions/DEC-033-git-host-access.md")
         self.assertIn("9. **Comments (part B, built).**", text)
-        self.assertIn("parts A and B built; part C proposed", text)
+        self.assertIn("parts A, B and C built", text)
 
 
 if __name__ == "__main__":

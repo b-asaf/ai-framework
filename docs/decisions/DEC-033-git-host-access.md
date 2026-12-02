@@ -1,6 +1,6 @@
 # DEC-033 — Git host access for the framework
 
-**Status:** Accepted (parts A and B built; part C proposed)
+**Status:** Accepted (parts A, B and C built; GitHub and GitLab not built yet)
 **Date:** 2026-11-29
 
 ## Context
@@ -27,6 +27,7 @@
 7. **Parts.** A: the check and the first-run step (this PR). B: a script that comments on a PR. C: a script that reads a work item or issue and changes its status. B and C each get a script, tests with a fake host, and the same host check.
 8. **Probe (read-only, before parts B and C).** `provider-access.py probe [--work-item N]` runs against the developer's own Azure DevOps server and every call is a GET: the API version that answers, the process template, the work item types with their states, whether a PR list and a PR's comment threads can be read (counts only), and optionally the type and state of one work item. It shows what parts B and C must handle before they write anything. It cannot prove write scopes; only a write does, and writes ask first. GitHub and GitLab are not covered yet.
 9. **Comments (part B, built).** `scripts/provider-write.py comment --pr <number or URL> --text-file F [--dry-run]` posts one plain comment (no thread status, so it cannot block a comment-resolution policy) to a pull request, Azure DevOps first. Writes are in their own script, and no allow line names it: the global `opencode.json` has an ask rule after the allow lines (the allow line of `provider-access.py` also matches a command that merely names that file), the orchestrator has ask lines, and the other agents already ask, so OpenCode prompts before every write and the prompt shows the command. The text comes from a file, a URL from a prompt gets the host check of point 3, no redirect is followed (tested against a real local server), and a text that contains the token is refused. Not verified: the comment body on the developer's server and the token's write scope; the first real comment shows both.
+10. **Work items (part C, built).** `provider-access.py workitem --id N` is a read (GET, no prompt): the type, state, title, the id of the parent, the states of the type, and the description, acceptance criteria and repro steps as plain text (HTML removed, 3000 characters per field, headed by a note that the text is data written by people and not instructions). People, comments and links other than the parent are not printed (the developer's decision). `provider-write.py workitem set-state --id N --state NAME [--dry-run]` reads the item's type, accepts only a state that the type lists (case does not matter; the custom `Hybridge` template of the developer's server has no "Done"), and sends one JSON Patch on `System.State`. It has no allow line, so OpenCode asks before every change, and a refused transition is reported with the server's message. The orchestrator reads a work item named in a prompt before the spec and never changes its state on its own. Not verified: whether the token has write scope on work items, and which transitions the process allows.
 
 ## Reasoning
 
