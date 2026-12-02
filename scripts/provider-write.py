@@ -3,6 +3,10 @@
 
 Usage:
   python provider-write.py comment --pr <number or pull request URL> --text-file FILE [--dry-run] [--repo PATH] [--remote origin]
+  python provider-write.py workitem set-state --id N --state NAME [--dry-run] [--repo PATH] [--remote origin]
+set-state reads the work item's type, accepts only a state that the type lists (case does not matter) and changes
+System.State with one JSON Patch. --dry-run still reads, so it needs the token, but it sends nothing. A server that
+refuses the change (a blocked transition, a missing field, no permission) is reported with its own message.
 
 Every write on a git host is in this script and not in provider-access.py, on purpose: the permission rules allow
 provider-access.py without a prompt but never this script, so OpenCode asks the developer before each write, and the
@@ -42,7 +46,13 @@ HINTS = {
     403: "the token has no permission to comment; it needs Code: read and write",
     404: "the pull request or repository was not found",
 }
-EXIT = {"OK": 0, "DRY_RUN": 0, "REJECTED": 1, "UNREACHABLE": 1, "ERROR": 2}
+ITEM_HINTS = {
+    400: "the server's process rules do not allow this change (a transition may be blocked or another field required)",
+    401: "the token is not accepted",
+    403: "the token has no permission to change work items; it needs Work Items: read and write",
+    404: "the work item was not found",
+}
+EXIT = {"OK": 0, "DRY_RUN": 0, "REJECTED": 1, "UNREACHABLE": 1, "REFUSED_STATE": 2, "ERROR": 2}
 
 
 def load_access():
@@ -92,16 +102,16 @@ def split_pr(value):
     return number, repo_url
 
 
-def post_json(url, headers, payload):
+def send_json(method, url, headers, payload, content_type="application/json"):
     """(status code, parsed JSON or text). Code 0 means the host could not be reached. Never raises."""
     request = urllib.request.Request(
-        url, data=json.dumps(payload).encode("utf-8"), headers={**headers, "Content-Type": "application/json"},
-        method="POST")
+        url, data=json.dumps(payload).encode("utf-8"), headers={**headers, "Content-Type": content_type},
+        method=method)
     try:
         with pa.OPENER.open(request, timeout=pa.TIMEOUT) as response:
             raw, code = response.read().decode("utf-8", errors="replace"), response.status
     except urllib.error.HTTPError as error:
-        raw, code = error.read().decode("utf-8", errors="replace"), error.code
+        raw, code = pa.error_body(error), error.code
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         return 0, str(error)
     try:
@@ -110,15 +120,23 @@ def post_json(url, headers, payload):
         return code, raw
 
 
+def post_json(url, headers, payload):
+    return send_json("POST", url, headers, payload)
+
+
+def patch_json(url, headers, payload):
+    return send_json("PATCH", url, headers, payload, "application/json-patch+json")
+
+
 def hide(text, token):
     return text.replace(token, "***") if token else text
 
 
-def refusal_text(code, data):
+def refusal_text(code, data, hints=HINTS):
     if 300 <= code < 400:
         hint = "the server answered with a redirect, which is not followed, so the token never goes to another host"
     else:
-        hint = HINTS.get(code, "see the server message")
+        hint = hints.get(code, "see the server message")
     text = f"the server did not accept the comment (HTTP {code}): {hint}"
     message = data.get("message") if isinstance(data, dict) else None
     if isinstance(message, str) and message.strip():
@@ -153,7 +171,7 @@ def dry_run_lines(host, pr_id, endpoint, text):
     return head + ["  " + line for line in text.splitlines()]
 
 
-def run(args, env):
+def run_comment(args, env):
     text = load_text(args.text_file)
     pr_id, repo_url = split_pr(args.pr)
     module = pa.load_provider_module()
@@ -178,6 +196,78 @@ def run(args, env):
             f"COMMENT_CHARS: {len(text)}", f"PR_URL: {pr_url}"]
 
 
+def short(text, limit=60):
+    return " ".join(str(text).split())[:limit]
+
+
+def find_state(states, wanted):
+    """The exact name that the type uses for the wanted state (case does not matter), or None."""
+    for name in states:
+        if name.casefold() == wanted.strip().casefold():
+            return name
+    return None
+
+
+def state_patch(name):
+    return [{"op": "add", "path": "/fields/System.State", "value": name}]
+
+
+def read_item(session, item_id):
+    """(type, current state, the states of the type) of a work item; raises WriteError when it cannot be read."""
+    host = session.target["host"]
+    code, item, _parent = pa.read_work_item(session.get, session.project, item_id)
+    if item is None:
+        raise WriteError("ERROR", f"work item {item_id} could not be read (HTTP {code}); nothing was changed", "ado", host)
+    fields = item["fields"]
+    type_name = str(fields.get("System.WorkItemType", ""))
+    _, states = pa.type_states(session.get, session.project, type_name)
+    if not states:
+        raise WriteError("ERROR", f"the states of the type {type_name} could not be read; nothing was changed", "ado", host)
+    return type_name, str(fields.get("System.State", "")), states
+
+
+def choose_state(type_name, states, wanted, host):
+    name = find_state(states, wanted)
+    if name is None:
+        raise WriteError(
+            "REFUSED_STATE",
+            f"'{short(wanted)}' is not a state of {type_name}; its states are: {', '.join(states)}", "ado", host)
+    return name
+
+
+def new_state(code, data, host, token):
+    if code == 0:
+        raise WriteError("UNREACHABLE", hide(f"{host} could not be reached: {data}", token), "ado", host)
+    fields = data.get("fields") if isinstance(data, dict) else None
+    if code in (200, 201) and isinstance(fields, dict) and "System.State" in fields:
+        return str(fields["System.State"])
+    raise WriteError("REJECTED", hide(refusal_text(code, data, ITEM_HINTS), token), "ado", host)
+
+
+def run_set_state(args, env):
+    module = pa.load_provider_module()
+    session = pa.open_ado_session(module, args.repo, None, args.remote, env)
+    host = session.target["host"]
+    if session.token in args.state:
+        raise WriteError("ERROR", "the state text contains the token; nothing was sent", "ado", host)
+    type_name, current, states = read_item(session, args.id)
+    name = choose_state(type_name, states, args.state, host)
+    head = ["PROVIDER: ado", f"HOST: {host}", f"WORK_ITEM: {args.id}", f"TYPE: {type_name}", f"STATE_BEFORE: {current}"]
+    if name == current:
+        return ["STATUS: UNCHANGED"] + head + ["NOTE: the work item already has this state; nothing was sent"]
+    url = f"{session.root}/{pa.quote_part(session.project)}/_apis/wit/workitems/{args.id}?api-version={session.version}"
+    if args.dry_run:
+        return ["STATUS: DRY_RUN"] + head + [f"NEW_STATE: {name}", f"ENDPOINT: {url.split('?')[0]}", "NOTE: nothing was sent"]
+    code, data = patch_json(url, session.headers, state_patch(name))
+    return ["STATUS: OK"] + head + [f"STATE_AFTER: {new_state(code, data, host, session.token)}"]
+
+
+def run(args, env):
+    if args.command == "workitem":
+        return run_set_state(args, env)
+    return run_comment(args, env)
+
+
 def emit_error(error):
     print(f"STATUS: {error.status}")
     print(f"PROVIDER: {error.provider}")
@@ -187,13 +277,20 @@ def emit_error(error):
 
 
 def parse(argv):
-    parser = argparse.ArgumentParser(description="Comment on a pull request of the repository's git host.")
-    parser.add_argument("command", choices=["comment"])
-    parser.add_argument("--pr", required=True)
-    parser.add_argument("--text-file", required=True)
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--repo", default=".")
-    parser.add_argument("--remote", default="origin")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--repo", default=".")
+    common.add_argument("--remote", default="origin")
+    common.add_argument("--dry-run", action="store_true")
+    parser = argparse.ArgumentParser(description="Write on the git host of a repository: comment on a pull request, "
+                                                 "change the state of a work item.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    comment = commands.add_parser("comment", parents=[common])
+    comment.add_argument("--pr", required=True)
+    comment.add_argument("--text-file", required=True)
+    item = commands.add_parser("workitem", parents=[common])
+    item.add_argument("action", choices=["set-state"])
+    item.add_argument("--id", type=int, required=True)
+    item.add_argument("--state", required=True)
     return parser.parse_args(argv)
 
 
