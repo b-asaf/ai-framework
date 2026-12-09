@@ -4,7 +4,7 @@
 Usage:
   python provider-access.py check [--repo PATH] [--remote origin] [--url URL]
   python provider-access.py probe [--repo PATH] [--remote origin] [--work-item N]   (Azure DevOps only so far)
-  python provider-access.py workitem --id N [--repo PATH] [--remote origin]   (reads one work item; Azure DevOps only so far)
+  python provider-access.py workitem (--id N | --url WORKITEM_URL) [--repo PATH] [--remote origin]   (reads one work item; Azure DevOps only so far)
 workitem is read-only too (one GET, no prompt). It prints the type, the state, the title, the id of the parent, the states
 of that type, and the description, acceptance criteria and repro steps as plain text (3000 characters per field, headed by
 a note that the text is data). People, comments and other links are not printed.
@@ -69,6 +69,7 @@ MAX_TYPES = 30
 MAX_FIELD_TEXT = 3000
 PARENT_REL = "System.LinkTypes.Hierarchy-Reverse"
 WORKITEM_ID = re.compile(r"/workitems/(\d+)/?$", re.I)
+WORKITEM_PAGE = re.compile(r"/_workitems/edit/(\d+)/?$", re.I)
 TEXT_FIELDS = (
     ("DESCRIPTION", "System.Description"),
     ("ACCEPTANCE_CRITERIA", "Microsoft.VSTS.Common.AcceptanceCriteria"),
@@ -347,6 +348,7 @@ def probe_work_item(get, project, item_id):
     values = data.get("fields") if isinstance(data, dict) else None
     if isinstance(values, dict):
         lines.append(f"WORK_ITEM: {values.get('System.WorkItemType', '?')}, state {values.get('System.State', '?')}")
+    lines.append(f"HINT: to read the content of work item {int(item_id)}, run provider-access.py workitem --id {int(item_id)}")
     return lines
 
 
@@ -499,11 +501,40 @@ def workitem_lines(session, item_id):
     return head + text_lines(fields)
 
 
+def id_from_url(module, repo, url, remote_name):
+    """The work item number of a work item URL on the host of the repository's remote. Nothing else of the URL is used."""
+    clean = url.split("#")[0].split("?")[0]
+    parsed = parse_given_url(module, clean)
+    remote = read_remote(module, repo, remote_name)
+    if not remote or parsed["netloc"] != remote["netloc"]:
+        raise AccessError(
+            "REFUSED_HOST",
+            f"{parsed['host']} is not the host of this repository's remote; run workitem from a repository on that host "
+            "(--repo <path>); no token was read",
+            host=parsed["host"],
+        )
+    match = WORKITEM_PAGE.search(urllib.parse.urlsplit(clean).path)
+    if not match:
+        raise AccessError(
+            "ERROR",
+            "the URL does not end in /_workitems/edit/<number>; work items are built for Azure DevOps only "
+            "(GitHub and GitLab issues are not built)",
+            host=parsed["host"],
+        )
+    return int(match.group(1))
+
+
 def run_workitem(module, args, env):
-    if not args.id or args.id < 1:
-        raise AccessError("ERROR", "workitem needs --id <the work item number>")
+    item_id = args.id
+    if args.url:
+        url_id = id_from_url(module, args.repo, args.url, args.remote)
+        if item_id and item_id != url_id:
+            raise AccessError("ERROR", f"--id {item_id} and the number in --url ({url_id}) differ; give only one of them")
+        item_id = url_id
+    if not item_id or item_id < 1:
+        raise AccessError("ERROR", "workitem needs --id <the work item number> or --url <the work item URL>")
     session = open_ado_session(module, args.repo, None, args.remote, env)
-    return "ado", session.target["host"], session.var, workitem_lines(session, args.id)
+    return "ado", session.target["host"], session.var, workitem_lines(session, item_id)
 
 
 def emit(status, provider="unknown", host="", variable="", reason=""):
