@@ -5,7 +5,8 @@ Usage:
   python provider-access.py check [--repo PATH] [--remote origin] [--url URL]
   python provider-access.py probe [--repo PATH] [--remote origin] [--work-item N]   (Azure DevOps only so far)
   python provider-access.py workitem (--id N | --url WORKITEM_URL) [--repo PATH] [--remote origin]   (reads one work item; Azure DevOps only so far)
-workitem is read-only too (one GET, no prompt). It prints the type, the state, the title, the id of the parent, the states
+workitem is read-only too (one GET, no prompt). In a folder that is not a repository it looks in the immediate subfolders that
+have the remote, in name order, uses the first that reads the item and prints REPO: <the folder>. It prints the type, the state, the title, the id of the parent, the states
 of that type, and the description, acceptance criteria and repro steps as plain text (3000 characters per field, headed by
 a note that the text is data). People, comments and other links are not printed.
 probe is read-only (every call is a GET) and prints names and counts only: the API version that answers, the process
@@ -501,40 +502,100 @@ def workitem_lines(session, item_id):
     return head + text_lines(fields)
 
 
-def id_from_url(module, repo, url, remote_name):
-    """The work item number of a work item URL on the host of the repository's remote. Nothing else of the URL is used."""
-    clean = url.split("#")[0].split("?")[0]
-    parsed = parse_given_url(module, clean)
+RETRY_STATUS = ("ERROR", "REFUSED_HOST")
+MAX_REPOS = 20
+
+
+def number_in_url(url):
+    """The work item number of an Azure DevOps URL: /_workitems/edit/N, or ?workitem=N (backlog and board links)."""
+    parts = urllib.parse.urlsplit(url.split("#")[0])
+    match = WORKITEM_PAGE.search(parts.path)
+    if match:
+        return int(match.group(1))
+    query = {key.lower(): values for key, values in urllib.parse.parse_qs(parts.query).items()}
+    values = query.get("workitem", [])
+    if len(values) == 1 and values[0].isascii() and values[0].isdigit():
+        return int(values[0])
+    raise AccessError(
+        "ERROR",
+        "the URL holds no work item number (/_workitems/edit/<number> or ?workitem=<number>); work items are built "
+        "for Azure DevOps only (GitHub and GitLab issues are not built)",
+    )
+
+
+def check_url_host(module, repo, url, remote_name):
+    """The URL must be an https URL on the host of the repository's remote; no token is read before this passes."""
+    parsed = parse_given_url(module, url.split("#")[0].split("?")[0])
     remote = read_remote(module, repo, remote_name)
     if not remote or parsed["netloc"] != remote["netloc"]:
         raise AccessError(
             "REFUSED_HOST",
-            f"{parsed['host']} is not the host of this repository's remote; run workitem from a repository on that host "
-            "(--repo <path>); no token was read",
+            f"{parsed['host']} is not the host of the remote of {Path(repo).name}; run workitem from a repository on "
+            "that host (--repo <path>); no token was read",
             host=parsed["host"],
         )
-    match = WORKITEM_PAGE.search(urllib.parse.urlsplit(clean).path)
-    if not match:
-        raise AccessError(
-            "ERROR",
-            "the URL does not end in /_workitems/edit/<number>; work items are built for Azure DevOps only "
-            "(GitHub and GitLab issues are not built)",
-            host=parsed["host"],
-        )
-    return int(match.group(1))
 
 
-def run_workitem(module, args, env):
+def requested_id(args):
     item_id = args.id
     if args.url:
-        url_id = id_from_url(module, args.repo, args.url, args.remote)
+        url_id = number_in_url(args.url)
         if item_id and item_id != url_id:
             raise AccessError("ERROR", f"--id {item_id} and the number in --url ({url_id}) differ; give only one of them")
         item_id = url_id
     if not item_id or item_id < 1:
         raise AccessError("ERROR", "workitem needs --id <the work item number> or --url <the work item URL>")
-    session = open_ado_session(module, args.repo, None, args.remote, env)
+    return item_id
+
+
+def candidate_repos(module, repo, remote_name):
+    """The folder itself when it has the remote; else its immediate subfolders that are repositories with it."""
+    folder = Path(repo)
+    if read_remote(module, folder, remote_name):
+        return [folder]
+    try:
+        found = [d for d in sorted(folder.iterdir()) if d.is_dir() and (d / ".git").exists()]
+    except OSError:
+        return []
+    return [d for d in found[:MAX_REPOS] if read_remote(module, d, remote_name)]
+
+
+def workitem_in_repo(module, args, env, repo, item_id):
+    if args.url:
+        check_url_host(module, repo, args.url, args.remote)
+    session = open_ado_session(module, repo, None, args.remote, env)
     return "ado", session.target["host"], session.var, workitem_lines(session, item_id)
+
+
+def repo_line(repo, given):
+    return [] if Path(repo) == Path(given) else [f"REPO: {Path(repo).resolve()}"]
+
+
+def run_workitem(module, args, env):
+    item_id = requested_id(args)
+    repos = candidate_repos(module, args.repo, args.remote)
+    if not repos:
+        raise AccessError(
+            "ERROR",
+            f"no repository with a '{args.remote}' remote was found in {args.repo} or in its subfolders; run workitem "
+            "inside a repository or give --repo <path>",
+        )
+    failures = []
+    for repo in repos:
+        try:
+            provider, host, var, lines = workitem_in_repo(module, args, env, repo, item_id)
+        except AccessError as error:
+            if error.status not in RETRY_STATUS or len(repos) == 1:
+                raise
+            failures.append((repo, error))
+            continue
+        return provider, host, var, repo_line(repo, args.repo) + lines
+    names = ", ".join(repo.name for repo, _ in failures)
+    raise AccessError(
+        "ERROR",
+        f"work item {item_id} could not be read in any repository tried ({names}); last error: {failures[-1][1].reason}",
+        "ado",
+    )
 
 
 def emit(status, provider="unknown", host="", variable="", reason=""):
