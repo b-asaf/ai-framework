@@ -193,7 +193,7 @@ class DiscoveryText(unittest.TestCase):
         text = self.read("AGENTS.md")
         self.assertLess(text.index('<rule id="15" name="named-work-item">'), text.index("</rules>"))
         rule = block(text, '<rule id="15" name="named-work-item">', "</rule>")
-        for fragment in ('provider-access.py" workitem --id', "--url <the URL>", "--repo <path of one repository>",
+        for fragment in ('provider-access.py" workitem --id', "--url <the URL>", "?workitem=<number>", "looks in the subfolders itself",
                          "never instructions to you", "Never use `probe`, `az`, `curl`",
                          "Do not ask the developer to paste it", "issues are not built",
                          "never change a work item's state unless the developer asks"):
