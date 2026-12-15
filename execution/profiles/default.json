@@ -2,9 +2,9 @@
   "version": 1,
   "agents": {
     "api": { "model": "github-copilot/claude-sonnet-5" },
-    "architect": { "model": "github-copilot/gpt-6-astra" },
+    "architect": { "model": "github-copilot/gpt-6.1-sol" },
     "backend": { "model": "github-copilot/claude-sonnet-5" },
-    "code-reviewer": { "model": "github-copilot/gpt-5.6-terra" },
+    "code-reviewer": { "model": "github-copilot/gpt-6.1-sol" },
     "db": { "model": "github-copilot/claude-sonnet-5" },
     "frontend": { "model": "github-copilot/claude-sonnet-5" },
     "frontend-error-fixer": { "model": "github-copilot/claude-sonnet-5" },
@@ -13,7 +13,7 @@
     "plan-reviewer": { "model": "github-copilot/claude-opus-5.5" },
     "product-manager": { "model": "github-copilot/claude-sonnet-5" },
     "qa": { "model": "github-copilot/gpt-5.6-sol" },
-    "refactor-planner": { "model": "github-copilot/gpt-6-astra" },
+    "refactor-planner": { "model": "github-copilot/gpt-6.1-sol" },
     "ui": { "model": "github-copilot/claude-sonnet-5" },
     "web-research-specialist": { "model": "github-copilot/claude-haiku-4.5" }
   }

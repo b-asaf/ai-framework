@@ -5,13 +5,13 @@
       "model": "github-copilot/claude-sonnet-5"
     },
     "architect": {
-      "model": "github-copilot/gpt-6-astra"
+      "model": "github-copilot/gpt-6.1-sol"
     },
     "backend": {
       "model": "github-copilot/claude-sonnet-5"
     },
     "code-reviewer": {
-      "model": "github-copilot/gpt-5.6-terra"
+      "model": "github-copilot/gpt-6.1-sol"
     },
     "db": {
       "model": "github-copilot/claude-sonnet-5"
@@ -38,7 +38,7 @@
       "model": "github-copilot/gpt-5.6-sol"
     },
     "refactor-planner": {
-      "model": "github-copilot/gpt-6-astra"
+      "model": "github-copilot/gpt-6.1-sol"
     },
     "ui": {
       "model": "github-copilot/claude-sonnet-5"
