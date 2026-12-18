@@ -140,13 +140,7 @@ agent is not permitted.
 **Never run under any circumstances:**
 `git merge`, `git rebase`, `git reset`, `git push --force`
 
-**One command per bash call — never chain.** Never combine multiple
-commands in a single bash tool call using `;`, `&&`, `|`, or any other
-shell operator, even when every individual command is separately allowed.
-Every agent's permission config matches the full command string, not
-command-by-command — a chained call falls through to that agent's `"*"`
-fallback (`ask` or `deny`), which fails outright in a headless session
-with no one to answer `ask`.
+**Prefer one command per bash call.** OpenCode checks each part of a chained command (`;`, `&&`, `|`) against the permission rules separately (F54): a chain runs without a prompt only when every part is allowed, and one part that is not allowed stops the whole call. In a headless session an `ask` that nobody can answer ends the run, so there keep to one allowed command per call.
 
 **For checking git status and current branch together**, always call
 `python "$HOME/.config/opencode/scripts/git-context.py"`

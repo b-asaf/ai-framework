@@ -36,6 +36,7 @@ ENV_READS = [
 SECRET_RULES = [
     "*Get-Content*.env*", "*Select-String*.env*", "*env:*", "*Env:*", "*ENV:*",
     "*HKCU:*", "*HKLM:*", "*GetEnvironmentVariable*", "*Environment]::*",
+    "* > *", "*>>*",
 ]
 
 

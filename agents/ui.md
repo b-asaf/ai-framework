@@ -3,7 +3,6 @@ description: UI engineer. Implements shared components, design tokens, and styli
 mode: subagent
 permission:
   bash:
-    "*": ask
     "python *scripts*git-context.py*": allow
     "python3 *scripts*git-context.py*": allow
     "git *": deny
@@ -84,3 +83,6 @@ Design tokens, shared UI primitives, component variants, accessibility contracts
 - Run `build-verify` (`python "$HOME/.config/opencode/scripts/build-verify.py"`, which runs the lint, format and test commands of `.ai-framework.json`) — do not declare done on your own read of the code, only on a passing exit code.
 - On failure, follow `build-verify`'s retry-and-escalate rules (max 3 attempts per stage, then stop and report).
 - Show all changed files and diffs.
+
+## Reading files and the shell
+Read, search and list files with the `read`, `glob` and `grep` tools, not with shell commands (AGENTS.md rule 1). Do not add `echo` banners between commands and do not chain exploration commands. Use the shell only for the project's own commands (build, lint, test) and the framework scripts.

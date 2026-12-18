@@ -3,7 +3,6 @@ description: API engineer. Owns API contracts between FE and BE, and between BE 
 mode: subagent
 permission:
   bash:
-    "*": ask
     "python *scripts*git-context.py*": allow
     "python3 *scripts*git-context.py*": allow
     "git *": deny
@@ -88,3 +87,6 @@ On first invocation, confirm from `project-overview` that a formal API contract 
 - On failure, follow `build-verify`'s retry-and-escalate rules (max 3 attempts per stage, then stop and report).
 - Show all changed contract files (spec, schema, types).
 - Confirm generated types are up to date if codegen is used.
+
+## Reading files and the shell
+Read, search and list files with the `read`, `glob` and `grep` tools, not with shell commands (AGENTS.md rule 1). Do not add `echo` banners between commands and do not chain exploration commands. Use the shell only for the project's own commands (build, lint, test) and the framework scripts.

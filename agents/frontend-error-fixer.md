@@ -3,7 +3,6 @@ description: Frontend error fixer. Diagnoses and resolves frontend errors — bu
 mode: subagent
 permission:
   bash:
-    "*": ask
     "python *scripts*git-context.py*": allow
     "python3 *scripts*git-context.py*": allow
     "git *": deny
@@ -108,3 +107,6 @@ Only after you have a reproducible signal, proceed to the fix.
 - On failure, follow `build-verify`'s retry-and-escalate rules (max 3 attempts, then stop and report — for a fix-scoped agent, hitting the cap is a strong signal the diagnosis itself was wrong, not just the patch).
 - Show all changed files and diffs.
 - Confirm no new errors were introduced.
+
+## Reading files and the shell
+Read, search and list files with the `read`, `glob` and `grep` tools, not with shell commands (AGENTS.md rule 1). Do not add `echo` banners between commands and do not chain exploration commands. Use the shell only for the project's own commands (build, lint, test) and the framework scripts.

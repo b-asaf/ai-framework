@@ -3,7 +3,6 @@ description: Frontend engineer. Implements pages, routing, state management, and
 mode: subagent
 permission:
   bash:
-    "*": ask
     "python *scripts*git-context.py*": allow
     "python3 *scripts*git-context.py*": allow
     "git *": deny
@@ -86,3 +85,6 @@ Your scope is pages, routing, data fetching, state management, and API client co
 - Run `build-verify` (`python "$HOME/.config/opencode/scripts/build-verify.py"`, which runs the lint, format and test commands of `.ai-framework.json`) — do not declare done on your own read of the code, only on a passing exit code.
 - On failure, follow `build-verify`'s retry-and-escalate rules (max 3 attempts per stage, then stop and report to the developer instead of continuing to retry).
 - Show all changed files and diffs.
+
+## Reading files and the shell
+Read, search and list files with the `read`, `glob` and `grep` tools, not with shell commands (AGENTS.md rule 1). Do not add `echo` banners between commands and do not chain exploration commands. Use the shell only for the project's own commands (build, lint, test) and the framework scripts.
