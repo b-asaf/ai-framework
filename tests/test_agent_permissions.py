@@ -36,18 +36,23 @@ class GitStatusWithOptions(unittest.TestCase):
                 self.assertEqual(rules["git status *"], "allow")
                 self.assertEqual(rules["git *"], "deny")
                 self.assertTrue(comes_after(rules, "git status *", "git *"))
-                self.assertTrue(comes_after(rules, "git status *", "*"))
+                if "*" in rules:
+                    self.assertTrue(comes_after(rules, "git status *", "*"))
 
 
 class PythonRunners(unittest.TestCase):
-    def test_backend_and_qa_allow_the_python_runners_after_the_fallback(self):
+    def test_backend_and_qa_allow_the_python_runners(self):
         for name in ("backend", "qa"):
             with self.subTest(agent=name):
                 rules = bash(name)
-                self.assertEqual(rules["*"], "ask")
                 for rule in PYTHON_RUNNERS:
                     self.assertEqual(rules.get(rule), "allow", rule)
-                    self.assertTrue(comes_after(rules, rule, "*"), rule)
+                    if "*" in rules:
+                        self.assertTrue(comes_after(rules, rule, "*"), rule)
+
+    def test_qa_keeps_its_own_fallback_and_backend_uses_the_global_one(self):
+        self.assertEqual(bash("qa")["*"], "ask")
+        self.assertNotIn("*", bash("backend"))
 
     def test_the_read_only_reviewer_still_asks_before_running_repo_code(self):
         rules = bash("code-reviewer")

@@ -18,6 +18,8 @@
       "Get-Content *": "allow",
       "Select-String *": "allow",
       "Select-Object *": "allow",
+      "Where-Object *": "allow",
+      "echo *": "allow",
       "Write-Output *": "allow",
       "Out-Null": "allow",
       "New-Item -ItemType Directory *": "allow",
@@ -52,7 +54,9 @@
       "*HKCU:*": "deny",
       "*HKLM:*": "deny",
       "*GetEnvironmentVariable*": "deny",
-      "*Environment]::*": "deny"
+      "*Environment]::*": "deny",
+      "* > *": "deny",
+      "*>>*": "deny"
     },
     "edit": {
       "*": "ask",

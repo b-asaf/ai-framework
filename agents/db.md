@@ -3,7 +3,6 @@ description: Database engineer. Implements the persistence layer — schema desi
 mode: subagent
 permission:
   bash:
-    "*": ask
     "python *scripts*git-context.py*": allow
     "python3 *scripts*git-context.py*": allow
     "git *": deny
@@ -83,3 +82,6 @@ Schema design, migrations, ORM entity/model definitions, repository implementati
 - On failure, follow `build-verify`'s retry-and-escalate rules (max 3 attempts per stage, then stop and report).
 - Show all changed files and diffs including migration files.
 - Confirm migration runs cleanly (run the migration command from `project-overview`).
+
+## Reading files and the shell
+Read, search and list files with the `read`, `glob` and `grep` tools, not with shell commands (AGENTS.md rule 1). Do not add `echo` banners between commands and do not chain exploration commands. Use the shell only for the project's own commands (build, lint, test) and the framework scripts.

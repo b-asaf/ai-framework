@@ -49,6 +49,17 @@ permission:
     "gh pr create*": deny
     "glab mr merge*": deny
     "glab mr create*": deny
+    "*Get-Content*.env*": deny
+    "*Select-String*.env*": deny
+    "*env:*": deny
+    "*Env:*": deny
+    "*ENV:*": deny
+    "*HKCU:*": deny
+    "*HKLM:*": deny
+    "*GetEnvironmentVariable*": deny
+    "*Environment]::*": deny
+    "* > *": deny
+    "*>>*": deny
   edit: deny
   write: deny
   task:
@@ -67,17 +78,8 @@ and will hang indefinitely in headless (non-interactive) runs, since there is
 no developer present to approve them. Reserve bash calls for git operations
 and the pre-approved `git-context.py` invocation only.
 
-## Bash commands — never chain, always issue separately
-Issue every bash command as its own separate call. Never combine multiple
-commands into one string with `;`, `&&`, or a pipeline for the purpose of
-batching output (for example `git branch -a; echo ---; git log --oneline -5`).
-Permission matching evaluates the entire command string as a single unit —
-chaining two pre-approved commands with anything else (even something as
-simple as `echo ---`) produces a string that matches none of the specific
-`allow` rules and falls through to the `"*": ask` catch-all, which hangs
-indefinitely in headless mode. This holds even when every individual
-sub-command would itself be allowed on its own. If you want output from
-several git commands, call each one separately.
+## Bash commands — prefer one command per call
+OpenCode checks each part of a chained command (`;`, `&&`, `|`) against your permission rules separately (F54): a chain runs only when every part is allowed, and one part that is not allowed stops the whole call. Prefer one command per call, and do not add `echo` separators between commands. If you want output from several git commands, call each one separately.
 
 ## Never perform a subagent's designated work yourself
 Every step in this document that says "Route to `@agent-name`" means
