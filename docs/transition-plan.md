@@ -294,14 +294,14 @@ Status 2026-10-22: merged so far: the contracts (`contract.py` and the two schem
 | 2.2 | Implement the three success levels (section 5.3) and the minimum `RunRecord` fields (section 5.4). On failure, records include the stderr tail and event tail, and the start of the reply when the report check failed (`error.reply_head`). Add a runner preflight in code that requires `docs/project-overview/stack.md` with content and `.ai-framework.json` in the target repo, and fails with a readable message instead of skipping (see `docs/inventory.md`, section 4). The preflight also applies decision #4: it fails when a project `opencode.json` or a file named by `OPENCODE_CONFIG` sets `agent.*.model` (the runner's own benchmark routing is the only exception), when a project `.opencode/opencode.json` does (verified: OpenCode reads it, F41), and when the target project has any `.opencode/agents/<role>.md` (its `model:` line beats the routing and its other fields merge into the agent, F40) | a forced failure produces a readable error; a repo without `.ai-framework.json` fails preflight with a readable message; a project `opencode.json` that sets an agent model fails preflight; a project `.opencode/agents/<role>.md` fails preflight; a run with "I couldn't complete the review" is execution success but not artifact success |
 | 2.3 | Benchmark rework: replace the debatable `zero-division` fixture, add 4-6 harder cases (subtle logic error, bug hidden behind a passing test, cross-file context), tighten detection regexes, add a `baseline` profile that runs the real `code-reviewer` prompt in primary mode | fixtures build; offline summary works. Done: 7 cases in `execution/runner/bench_cases.py` (a plain control, a subtle rule change, a bug behind a passing test, a cross-file bug, a security bug, and 2 clean diffs); the baseline is the production model of `code-reviewer` run with the real prompt through the same runner, and every other model differs only in the profile (`benchmark.py`) |
 | 2.4 | Investigate the failed GPT benchmark run (error not yet seen) | cause identified, handled or documented; U3 resolved. Documented: the failed run cannot be reproduced (see U3) |
-| 2.5 | Live benchmark, at least 3 repeats per model per case, with at least one model from each family (Claude, GPT, Gemini) | see gate below |
+| 2.5 | Live benchmark, at least 3 repeats per model per case, with at least one model from each family that a provider offers (Claude and GPT today; Gemini is an optional extension, decision #27) | see gate below |
 
 **Decision gate (end of Phase 2).** Proceed only if all hard requirements hold. Otherwise stop at Phase 1 plus a single config file for models.
 
 Hard requirements:
 - Report schema validity at or near 100%.
 - No policy violations and no permission violations.
-- A model swap changes only the profile, for all three families (shown for Claude and GPT only so far; decision #13 is open).
+- A model swap changes only the profile, for the Claude and GPT families (shown for both). Gemini is an optional extension (decision #27).
 - Deterministic gates remain deterministic.
 
 Directional metrics (inform the decision, no fixed threshold): bug recall versus the baseline reviewer, false positives on clean diffs, verdict stability on identical diffs, latency, tokens, cost. Three repeats per case is a small sample, so read these as direction, not as thresholds.
@@ -323,7 +323,7 @@ Also check the acceptance criteria in section 7 at this gate.
 
 | Step | Do | Test |
 |---|---|---|
-| 3B.1 | `qa` agent through the same runner (QAReport schema in `execution/schemas/`, profile entry, no `model:` line) | passes the model-swap test across families. Status 2026-11: shown for Claude and GPT on two TypeScript cases (E18); Gemini is open (decision #13) and Java is not covered |
+| 3B.1 | `qa` agent through the same runner (QAReport schema in `execution/schemas/`, profile entry, no `model:` line) | passes the model-swap test across families. Status 2026-11: shown for Claude and GPT on two TypeScript cases (E18); Gemini is an optional extension (decision #27) and Java is not covered |
 | 3B.2 | S.4 kept `plan-reviewer` (DEC-028); done after the 4.5 soak, when real HLDs exist. `plan-reviewer` role (only if S.4 keeps it) | passes the model-swap test across families |
 
 **Gate 3B.** Proceed to 3C only if every role that Phase S keeps (`qa`, and `plan-reviewer` if S.4 keeps it) passes the swap test and the Phase 2 results still hold.
@@ -408,6 +408,10 @@ Added 2026-10-17. These three jobs wait for Phase 4 because each one describes o
 | 5.4 | README rewrite: the purpose of every top-level folder and the repo structure; install and update; how to change a model (edit the profile, run `tools/generate_routing.py`, then `python setup.py --verify`); how to resolve common problems (permission prompts, headless `ask` auto-reject, Windows links, missing tools), taken from the F-numbers in section 2. Agent, skill, command and script lists are checked by the validator against the files. Graphify: its output is wanted in every repo that uses the framework, and the developer decides whether to commit it for others or to list it in `.gitignore`; the README documents both options, and the framework never edits a project `.gitignore` for graphify | validator check: every folder, agent, skill, command and script path named in the README exists; a fresh-clone walkthrough that follows only the README works |
 | 5.5 | Usage view: a per-agent table of the model used and what each agent consumed, with its data source chosen in decision #6 and documented in the README | the table matches a known run |
 
+### Optional extension: Gemini family (decision #27)
+
+Last item of the plan, not part of any gate. When a provider that the developer uses offers a Gemini model (today none does, E9 and E12), add it to `execution/policy.json` as an experimental model with `family` `gemini`, run the reviewer and `qa` benchmarks with it as a candidate and record the result in an evaluation file. A change to the independence rules or the profile gets its own DEC. Until then nothing in the framework waits for a Gemini model.
+
 ## 5. Design rules
 
 ### 5.1 Role, model and permissions
@@ -469,7 +473,7 @@ Checked at the Phase 2 gate and again at 4.5. A phase that breaks one is a reaso
 - **Install and update stay simple.** A fresh clone reaches a green validator with no steps beyond today's (`git pull` + `python setup.py`).
 - **A new role is cheap and safe.** It touches 2 files (`agents/x.md` and a profile entry) and is caught by the validator if misconfigured (a missing profile entry or a `model:` line).
 - **Health check is one command.** `validate_framework.py` covers schemas, policy, permissions, the lint and generated-file drift; `python -m unittest` is the second.
-- **No Claude-only assumption** in framework-owned files, and a reviewer run passes with one model per family (Claude, GPT, Gemini), changing only the profile.
+- **No Claude-only assumption** in framework-owned files, and a reviewer run passes with one model per family that a provider offers (Claude and GPT today; Gemini is an optional extension, decision #27), changing only the profile.
 
 ## 8. Risks and mitigations
 
@@ -515,7 +519,7 @@ Checked at the Phase 2 gate and again at 4.5. A phase that breaks one is a reaso
 
 12. **ccusage and graphify (S.8, S.13).** Decided 2026-11-17: ccusage is removed completely and does not come back (DEC-021). Graphify stays a framework feature (DEC-022): the current implementation is removed during the transition (S.8b to S.8e) and rebuilt in S.13. The developer's answers: the graph is kept current by graphify's own git hooks, it is not committed, and the skill is short and framework-owned. The graphify CLI stays installed on the machine.
 
-13. **Gemini family for the Phase 2 gate.** Open (2026-11-14), left open on purpose. No Gemini model was available in E9 or E12, so the model swap is shown for Claude and GPT only.
+13. **Gemini family for the Phase 2 gate.** Open (2026-11-14), left open on purpose; closed by decision #27 (2026-12-19). No Gemini model was available in E9 or E12, so the model swap is shown for Claude and GPT only.
 
 14. **One folder for generated files (S.12).** Decided 2026-11-14: everything the framework generates in a project lives in one folder, and the developer can change where it is. The location is a key in `.ai-framework.json`, which stays at the repository root (decided 2026-11-14): the setting cannot live inside the folder it points to, the file is committed so teammates share it, and no new file is added. Open for the DEC: the default folder name and the key name (proposed `.ai-framework/` and `generatedDir`), the files a tool reads only at a fixed path and so cannot move (proposed: `.ai-framework.json`, `opencode.json`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`), and the one-off migration of existing projects.
 
@@ -537,11 +541,13 @@ Checked at the Phase 2 gate and again at 4.5. A phase that breaks one is a reaso
 
 23. **Husky repositories have no framework push gate (DEC-032).** Decided 2026-11-29: a repository with `core.hooksPath` (husky, lefthook) does not run the framework's `pre-push` gate, and that is the project's own choice and an accepted case (bta-frontend). The framework writes and edits no hook-manager files and does not ask the developer to change them; the `git-hooks` skill says so once instead of at every handoff. The agent-side `build-verify` loop and the git host's policy still apply; the dependency trailer, quick-lane and diff-size checks do not run there (a known gap, see DEC-032).
 
-24. **Release gate for 2.0.0 (steps 4.5 and 4.6).** Decided 2026-11-29 (DEC-015): the version is bumped to 2.0.0 after the soak records its verdict in DEC-015 and the section 7 criteria are re-checked. The soak runs 5 real PRs on bta-backend (the push gate runs there) and on bta-frontend (agent flow only, DEC-032). No private baseline file with past tasks was found (row 0.2), so the first soak PRs set the baseline, and the verdict says that it is weaker for it. Schema validity of 90 to 100% by model is accepted at the Phase 2 gate, with no rerun (E9, the retest, and the failures explained by F58 and F59). Gemini stays open (decision #13): the developer decides later, no waiver is recorded, and because section 7 and the Phase 2 gate name three families, that decision comes before the 2.0.0 tag. While the soak runs, note what no model has tried yet: `/oversize`, the quick lane on a non-base branch, staging by path, `caveman` and `handoff` at the budget threshold, and `graph.py update` at task start. After 2.0.0: 5.3 and 5.3b, S.9, 4.3, 4.7, 3B.2 and 5.1 to 5.5.
+24. **Release gate for 2.0.0 (steps 4.5 and 4.6).** Decided 2026-11-29 (DEC-015): the version is bumped to 2.0.0 after the soak records its verdict in DEC-015 and the section 7 criteria are re-checked. The soak runs 5 real PRs on bta-backend (the push gate runs there) and on bta-frontend (agent flow only, DEC-032). No private baseline file with past tasks was found (row 0.2), so the first soak PRs set the baseline, and the verdict says that it is weaker for it. Schema validity of 90 to 100% by model is accepted at the Phase 2 gate, with no rerun (E9, the retest, and the failures explained by F58 and F59). Gemini is not part of the gate (decision #27, DEC-037): the gate covers the Claude and GPT families, and Gemini is an optional extension for when a provider offers it. While the soak runs, note what no model has tried yet: `/oversize`, the quick lane on a non-base branch, staging by path, `caveman` and `handoff` at the budget threshold, and `graph.py update` at task start. After 2.0.0: 5.3 and 5.3b, S.9, 4.3, 4.7, 3B.2 and 5.1 to 5.5.
 
 25. **Git host access for the framework (DEC-033).** Decided 2026-11-29: first-run checks that the framework can reach the git host of each repo (GitHub, GitLab or Azure DevOps, from the remote or from a URL in the prompt) with the developer's own token, so that later steps can read work items or issues and change their status (Azure DevOps work items, GitHub and GitLab issues, by the provider of the repo), open draft PRs and comment on other PRs. The agent never asks for a token in chat: the developer sets an environment variable in their own terminal. A URL from a prompt is untrusted, so only the remote's host or a known git host is used. The agent asks before each write on a provider; opening the developer's own draft PR stays automatic. Three PRs: A (provider and token check in first-run, no write; done with this decision), B (comments on other PRs; done), C (work item read and status change; done for Azure DevOps). AGENTS.md rule 12 allows the framework's provider scripts.
 
 26. **Follow-on improvement plan (DEC-036).** Proposed 2026-12-18: the ideas from four other repositories live in `docs/improvement-plan.md`, not in this plan (step S.1). It starts after the 4.5 verdict and the 2.0.0 tag. Until then the framework files stay frozen for the soak, and only read-only checks, proposed DECs and new files that nothing calls yet are allowed. Points that repeated a step here went into that step: the baseline metrics and the gatekeeper tier decision into 4.5, protected paths stay in 3A.2 and 3C.1, and the docs cleanup stays in 5.2.
+
+27. **Gemini is an optional extension, not part of the 2.0.0 gate.** Decided 2026-12-19 (DEC-037), closing decision #13: step 2.5, the Phase 2 gate, step 3B.1, the section 7 criterion and the release gate of decision #24 cover the Claude and GPT families, for which the model swap is shown. No Gemini model was available in E9 or E12, so it cannot be tested and no waiver is needed. Gemini is the last item of both plans ("Optional extension: Gemini family" above and the `Optional` list of `docs/improvement-plan.md`), to be done when a provider offers a model.
 
 ## 10. What is not changing
 

@@ -195,6 +195,7 @@ Result: about 43 skills become about 28. Together with items 1 and 9, 15 agents 
 - **`notify`** (agentcraft): a message when an unattended run ends. Rule 12 forbids outbound calls, so it needs the same documented exception as the provider scripts. Only if you run long unattended sessions.
 - **`web-research-specialist` as optional:** human-triggered, and Rule 12 blocks external access by default. Needs setup support for optional packs.
 - **Config-change trailer** (pre-push variant of `protected_paths` for `.ai-framework.json` and hook changes, in the style of `Dependency-Approved:`): only if step 3C.1 stays deferred past 2.0.0.
+- **Gemini family** (decision #27 of the transition plan, DEC-037): the last item of both plans, not part of any gate. When a provider offers a Gemini model, add it to `execution/policy.json` as an experimental model, run the reviewer and `qa` benchmarks with it as a candidate and record the evaluation. Until then nothing waits for it.
 
 ## 4. Waves
 
@@ -222,6 +223,7 @@ Items 2 and 6 come before item 1 because the gatekeeper's work moves into them.
 | 10 | One session per PR | | | | not started |
 | 11 | Skill surface and docs consolidation | | | | not started |
 | 12 | Deliberate-fault check | | | | not started |
+| 13 | Gemini family (optional extension) | | | | not started |
 
 ## 6. Read-only checks before the first DEC
 

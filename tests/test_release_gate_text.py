@@ -15,9 +15,19 @@ class ReleaseGateText(unittest.TestCase):
     def test_the_plan_states_the_release_gate(self):
         text = read(REPO / "docs" / "transition-plan.md")
         self.assertIn("24. **Release gate for 2.0.0 (steps 4.5 and 4.6).**", text)
-        for fragment in ("the first soak PRs set the baseline", "Gemini stays open (decision #13)", "no waiver is recorded"):
+        for fragment in ("the first soak PRs set the baseline", "Gemini is not part of the gate (decision #27, DEC-037)"):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, text)
+
+    def test_gemini_is_an_optional_extension_and_not_a_gate(self):
+        text = read(REPO / "docs" / "transition-plan.md")
+        self.assertIn("27. **Gemini is an optional extension, not part of the 2.0.0 gate.**", text)
+        self.assertIn("### Optional extension: Gemini family (decision #27)", text)
+        for stale in ("Gemini stays open", "decision #13 is open", "Gemini is open (decision #13)"):
+            with self.subTest(stale=stale):
+                self.assertNotIn(stale, text)
+        improvement = read(REPO / "docs" / "improvement-plan.md")
+        self.assertIn("**Gemini family** (decision #27", improvement)
 
     def test_dec_015_records_the_baseline_and_the_schema_floor(self):
         files = glob.glob(str(REPO / "docs" / "decisions" / "DEC-015*.md"))
