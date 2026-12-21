@@ -39,3 +39,9 @@ Option C. In `opencode.json` the `permission.edit` map is now:
 - The implementers' own `"*": allow` map comes after the global rules and overrides the new denies for them (same merge order as the bash rules, F20; inferred for edit). A separate change removes their maps so the global rules apply.
 - The global `"write": "allow"` line has no effect (F75, verified for agent files), so writes follow the edit rules. The paths of `apply_patch` calls are not visible in the session data.
 - `*.env.*` also matches names such as `config.env.ts`; the `.env.example` allow stays.
+
+## Amendment (2026-12-21): the implementers' own maps are removed
+
+`api`, `backend`, `db`, `frontend`, `frontend-error-fixer` and `ui` had an `edit` map and a `write` map of their own, line for line the same: `"*": allow` and an ask for twelve dependency manifests and lockfiles. A map of an agent comes after the global rules (F20, verified for bash; the order of the edit rules was read with `opencode debug agent`), so it overrode the denies above for these six agents. Both maps are removed and the global `edit` rules apply to them. The manifest asks are in the global list, so nothing is lost there. What changes for these agents: `.ai-framework.json`, CI and hook files and the live framework's own files now ask, `.git/` and secret files are denied. The `write` key has no effect in 1.19.3 (F75), so only the `edit` rules count.
+
+The drift test of DEC-028 (`tests/test_agent_set.py`) compared the ask lines of the six, which were the manifest asks of the removed maps. It now compares their `bash:` blocks: five are identical and `backend` adds `git status *`, `python -m unittest`, `python -m unittest *` and `python -m lizard *`.

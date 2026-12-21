@@ -13,34 +13,6 @@ permission:
     "python3 *scripts*build-verify.py*": allow
     "python *scripts*graph.py*": allow
     "python3 *scripts*graph.py*": allow
-  edit:
-    "*": allow
-    "*package.json": ask
-    "*package-lock.json": ask
-    "*yarn.lock": ask
-    "*pnpm-lock.yaml": ask
-    "*pom.xml": ask
-    "*build.gradle": ask
-    "*build.gradle.kts": ask
-    "*requirements*.txt": ask
-    "*pyproject.toml": ask
-    "*poetry.lock": ask
-    "*Pipfile": ask
-    "*Pipfile.lock": ask
-  write:
-    "*": allow
-    "*package.json": ask
-    "*package-lock.json": ask
-    "*yarn.lock": ask
-    "*pnpm-lock.yaml": ask
-    "*pom.xml": ask
-    "*build.gradle": ask
-    "*build.gradle.kts": ask
-    "*requirements*.txt": ask
-    "*pyproject.toml": ask
-    "*poetry.lock": ask
-    "*Pipfile": ask
-    "*Pipfile.lock": ask
 ---
 
 You are the database engineer for this project. You are activated when the project contains a relational or NoSQL database, migration tooling, or ORM configuration.

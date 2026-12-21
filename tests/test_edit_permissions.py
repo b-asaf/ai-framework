@@ -50,19 +50,9 @@ def decide(path):
     return result
 
 
-def agent_edit_asks(name):
+def agent_front(name):
     lines = (REPO / "agents" / f"{name}.md").read_text(encoding="utf-8-sig").replace("\r\n", "\n").split("\n")
-    asks, inside = [], False
-    for line in lines[1:lines.index("---", 1)]:
-        if re.match(r"^  edit:\s*$", line):
-            inside = True
-            continue
-        if inside and re.match(r"^  \S", line):
-            inside = False
-        found = re.match(r'^    ["\'](.+)["\']: ask\s*$', line) if inside else None
-        if found:
-            asks.append(found.group(1))
-    return asks
+    return lines[1:lines.index("---", 1)]
 
 
 class EditPermissions(unittest.TestCase):
@@ -85,11 +75,12 @@ class EditPermissions(unittest.TestCase):
     def test_other_project_files_and_the_exceptions_are_allowed(self):
         self.check(ALLOWED, "allow")
 
-    def test_every_manifest_ask_of_the_implementers_is_in_the_global_rules(self):
+    def test_the_implementers_have_no_edit_or_write_map_of_their_own(self):
+        """Their own map would come after the global rules and override the denies."""
         for name in IMPLEMENTERS:
-            for pattern in agent_edit_asks(name):
-                with self.subTest(agent=name, pattern=pattern):
-                    self.assertEqual(dict(EDIT).get(pattern), "ask")
+            keys = [line for line in agent_front(name) if re.match(r"^  (edit|write):", line)]
+            with self.subTest(agent=name):
+                self.assertEqual(keys, [])
 
 
 if __name__ == "__main__":

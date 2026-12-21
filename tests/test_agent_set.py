@@ -8,15 +8,26 @@ REPO = Path(__file__).resolve().parent.parent
 IMPLEMENTERS = ("api", "backend", "db", "frontend", "frontend-error-fixer", "ui")
 TEXT_FOLDERS = ("agents", "commands", "instructions", "skills")
 OLD_STACK = "sub/stack.md"
+BACKEND_EXTRA = ['"git status *": allow', '"python -m unittest": allow', '"python -m unittest *": allow', '"python -m lizard *": allow']
 
 
 def read(path):
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
-def ask_rules(agent):
+def bash_rules(agent):
+    """The rule lines of the `bash:` block in an agent's front matter, in file order."""
     front = read(REPO / "agents" / f"{agent}.md").split("---")[1]
-    return [line.strip() for line in front.splitlines() if line.rstrip().endswith(": ask")]
+    rules, inside = [], False
+    for line in front.splitlines():
+        if re.match(r"^  bash:\s*$", line):
+            inside = True
+            continue
+        if inside and re.match(r"^  \S", line):
+            inside = False
+        if inside and line.strip():
+            rules.append(line.strip())
+    return rules
 
 
 def skill_folders():
@@ -32,12 +43,15 @@ def instruction_texts():
 
 
 class ImplementerDrift(unittest.TestCase):
-    def test_the_six_share_the_same_ask_rules(self):
-        first = ask_rules("backend")
-        self.assertTrue(first)
+    def test_the_six_share_the_same_bash_rules(self):
+        """DEC-028 drift guard, after DEC-038 removed their own edit and write maps: the bash block is what is left to repeat.
+        `backend` runs the Python tests and lizard of this framework's own style of project, so it adds four lines."""
+        shared = bash_rules("api")
+        self.assertTrue(shared)
         for agent in IMPLEMENTERS:
             with self.subTest(agent=agent):
-                self.assertEqual(ask_rules(agent), first)
+                expected = shared + BACKEND_EXTRA if agent == "backend" else shared
+                self.assertEqual(bash_rules(agent), expected)
 
     def test_every_implementer_loads_build_verify(self):
         for agent in IMPLEMENTERS:
