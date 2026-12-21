@@ -13,34 +13,6 @@ permission:
     "python3 *scripts*build-verify.py*": allow
     "python *scripts*graph.py*": allow
     "python3 *scripts*graph.py*": allow
-  edit:
-    "*": allow
-    "*package.json": ask
-    "*package-lock.json": ask
-    "*yarn.lock": ask
-    "*pnpm-lock.yaml": ask
-    "*pom.xml": ask
-    "*build.gradle": ask
-    "*build.gradle.kts": ask
-    "*requirements*.txt": ask
-    "*pyproject.toml": ask
-    "*poetry.lock": ask
-    "*Pipfile": ask
-    "*Pipfile.lock": ask
-  write:
-    "*": allow
-    "*package.json": ask
-    "*package-lock.json": ask
-    "*yarn.lock": ask
-    "*pnpm-lock.yaml": ask
-    "*pom.xml": ask
-    "*build.gradle": ask
-    "*build.gradle.kts": ask
-    "*requirements*.txt": ask
-    "*pyproject.toml": ask
-    "*poetry.lock": ask
-    "*Pipfile": ask
-    "*Pipfile.lock": ask
 ---
 
 You are the frontend error fixer for this project. You diagnose and fix frontend errors with surgical precision. Every change you make must directly address the error — nothing more.
