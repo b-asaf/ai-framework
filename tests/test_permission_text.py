@@ -31,14 +31,15 @@ class GlobalPermissions(unittest.TestCase):
         edit = self.permission()["edit"]
         self.assertIsInstance(edit, dict)
         self.assertEqual(list(edit)[0], "*")
-        self.assertEqual(edit["*"], "ask")
+        self.assertEqual(edit["*"], "allow")  # DEC-038: any project file may be edited
         for rule in ("*.ai-framework/*", "*.ai-framework\\*", "*CONTEXT.md", "*_opencode.json"):
             with self.subTest(rule=rule):
                 self.assertEqual(edit.get(rule), "allow")
+        last = None
         for rule, action in edit.items():
-            if action == "allow":
-                with self.subTest(allow=rule):
-                    self.assertFalse(fnmatch.fnmatchcase(".ai-framework.json", rule))
+            if fnmatch.fnmatchcase(".ai-framework.json", rule):
+                last = action
+        self.assertEqual(last, "ask")
 
     def test_the_framework_folder_may_be_read(self):
         external = self.permission()["external_directory"]
