@@ -11,7 +11,7 @@
 - The existing implementation (tracked files, `git grep`, 2026-11-17): `skills/graphify/SKILL.md` (715 lines; it looks like graphify's own installed copy, and the ignored `skills/graphify/references/` folder fits that), `scripts/graphify-smart-viz.sh` (136 lines), `install_graphify`, `wire_graphify`, the "Graphify status" block of `--verify` and their calls in `setup.py`, one rule in `skills/skill-routing/skill-rules.json`, text in `skills/first-run-analysis/SKILL.md`, `skills/zoom-out/SKILL.md` and `instructions/CLAUDE.md`, about 15 README lines, and two `.gitignore` lines.
 - Defects found while reading: `first-run-analysis` runs `graphify_smart_viz.py` and only a `.sh` file exists; its step 7 commits `graphify-out/` (14.6, 52.1 and 87 MB in the developer's projects); the README says `pattern-enforcement` loads graphify and that skill has no such text.
 - Nothing in `tools/`, `tests/`, `execution/`, `hooks/`, `agents/`, `commands/`, `AGENTS.md` or `opencode.json` mentions graphify.
-- What the graphify hooks do (their text, read in `garud-poc`): a code-only rebuild with no LLM cost, started detached after each commit and after a branch switch; skipped during a rebase, merge or cherry-pick, and (as read, not run) in a linked worktree.
+- What the graphify hooks do (their text, read in `project-d`): a code-only rebuild with no LLM cost, started detached after each commit and after a branch switch; skipped during a rebase, merge or cherry-pick, and (as read, not run) in a linked worktree.
 
 ## Options considered
 
@@ -40,6 +40,6 @@
 
 - The graphify CLI stays installed. Do not run `graphify uninstall`, `uv tool uninstall graphifyy` or `graphify install` until S.13 has tested them. The untracked `.opencode/` folder of the live checkout, `~/.graphify/` and the graphify cache log stay.
 - Until S.8b is merged, `python setup.py` and `first-run-analysis` still wire graphify the old way, including a commit of `graphify-out/`.
-- The `graphify-out` folders and the `garud-poc` hooks were removed by hand on 2026-11-15. S.13 builds them again.
+- The `graphify-out` folders and the `project-d` hooks were removed by hand on 2026-11-15. S.13 builds them again.
 - The graphify hooks are written by graphify, so the hooks decision (#10, step S.7) does not cover them. They live next to the framework's own hooks, and the names differ.
 - Part of this DEC supersedes the graphify parts of DEC-004 and DEC-005; both stay as history.

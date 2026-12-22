@@ -14,7 +14,7 @@ SPEC.loader.exec_module(pa)
 TOKEN = "tok-SECRET-123"
 CLOUD = "https://org@dev.azure.com/org/proj/_git/repo"
 SERVER = "https://ado.corp.example/Coll/Proj/_git/repo"
-BACKLOG = "https://ado.corp.example/Coll/Proj/_backlogs/backlog/TAWAN/Features/?workitem=52624"
+BACKLOG = "https://ado.corp.example/Coll/Proj/_backlogs/backlog/PROJECT-C/Features/?workitem=52624"
 TYPE = {"name": "Task", "states": [{"name": "New"}, {"name": "Active"}, {"name": "Closed"}]}
 
 
