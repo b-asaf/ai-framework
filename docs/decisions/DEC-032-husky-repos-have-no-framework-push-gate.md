@@ -5,8 +5,8 @@
 
 ## Context
 
-- bta-frontend has `core.hooksPath` set to `.husky/_`, so git ignores `.git/hooks` there and the framework's `pre-push` launcher never runs. `python setup.py --install-hooks` refuses such a repository (`_repo_hooks_dir`).
-- The developer's position: husky is bta-frontend's own decision, other repositories may do the same, and it is not mandatory. The framework writes no husky files (2026-11-26) and the developer handles anything in a project by hand.
+- project-a has `core.hooksPath` set to `.husky/_`, so git ignores `.git/hooks` there and the framework's `pre-push` launcher never runs. `python setup.py --install-hooks` refuses such a repository (`_repo_hooks_dir`).
+- The developer's position: husky is project-a's own decision, other repositories may do the same, and it is not mandatory. The framework writes no husky files (2026-11-26) and the developer handles anything in a project by hand.
 - The `git-hooks` skill said to warn at every task handoff when hooks are not installed, which would repeat forever in such a repository.
 - `agents/gatekeeper.md` says that code checks the dependency trailer, the quick-lane limits, diff size and build-verify at push, so the gatekeeper does not check them.
 
@@ -30,5 +30,5 @@
 
 ## Consequences
 
-- The 4.5 soak on bta-frontend does not exercise the push gate; bta-backend does.
+- The 4.5 soak on project-a does not exercise the push gate; project-b does.
 - Evidence: `tests/test_skill_invocation.py` (the `git-hooks` text and this record) and `tests/test_setup_hooks.py` (`--install-hooks` refuses a repository with `core.hooksPath`).

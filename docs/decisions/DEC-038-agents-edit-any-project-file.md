@@ -5,7 +5,7 @@
 
 ## Context
 
-- The global `edit` rule was `"*": "ask"`. Agents without their own edit map (Build, `explore`, `general`) therefore asked for every file edit. A replay of the tawan sessions since 2026-11-29 found 596 edit and write calls by Build, of which 576 would ask under that rule (the replay does not know "Allow always" answers).
+- The global `edit` rule was `"*": "ask"`. Agents without their own edit map (Build, `explore`, `general`) therefore asked for every file edit. A replay of the project-c sessions since 2026-11-29 found 596 edit and write calls by Build, of which 576 would ask under that rule (the replay does not know "Allow always" answers).
 - The six implementers already allow every edit and ask only for dependency manifests and lockfiles (their own maps).
 - The developer's guideline: agents may update any file that is relevant to the task. The developer's second rule: the framework never reads, prints or stores a token or a secret, and an edit can write one into a file.
 

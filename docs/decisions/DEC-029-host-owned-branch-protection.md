@@ -8,8 +8,8 @@ Supersedes the protected-branch detection of DEC-009, the `pre-commit` protectio
 ## Context
 
 - The pre-push `branch_protection` check blocked a push to the branch `origin/HEAD` points to or to a `protectedBranches` entry, and blocked every push when neither resolved. The S.7 `pre-commit` hook used the same set.
-- A local hook is skipped by `--no-verify`, and it never runs in a repository with its own `core.hooksPath` (bta-frontend). The branch policy of GitHub, GitLab and Azure DevOps cannot be skipped from a laptop, and both real projects have one.
-- `dependency_change` and `quick_lane` took "the first protected branch" as the base of a new branch, so a protection list also decided a diff range (DEC-020 noted the exposure). bta-backend has `origin/HEAD` = `temp-dev` and works from `dev`.
+- A local hook is skipped by `--no-verify`, and it never runs in a repository with its own `core.hooksPath` (project-a). The branch policy of GitHub, GitLab and Azure DevOps cannot be skipped from a laptop, and both real projects have one.
+- `dependency_change` and `quick_lane` took "the first protected branch" as the base of a new branch, so a protection list also decided a diff range (DEC-020 noted the exposure). project-b has `origin/HEAD` = `temp-dev` and works from `dev`.
 - The developer's guidelines (2026-11-24): protected branches are the responsibility of the git host and not of the framework; each change is made on a new branch unless the developer declares the quick lane, which works on the current branch.
 
 ## Options considered

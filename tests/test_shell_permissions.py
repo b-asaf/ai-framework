@@ -5,7 +5,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 
-# The commands of the 13 permission prompts of the first bta-frontend session, one per pipeline element.
+# The commands of the 13 permission prompts of the first project-a session, one per pipeline element.
 ALLOWED = [
     'Get-Content .ai-framework.json -ErrorAction SilentlyContinue',
     'Get-ChildItem -Force -Name', 'Select-Object -First 50',
@@ -13,10 +13,10 @@ ALLOWED = [
     'Get-ChildItem -Path . -Force -Name', 'Select-Object -First 100',
     'Get-ChildItem -Path .husky -Force',
     'Select-String -Pattern "nx.json|turbo.json|pnpm-workspace|lerna"',
-    'Get-ChildItem -Path D:\\BTA\\bta-frontend\\src\\redux\\slices -Directory',
+    'Get-ChildItem -Path D:\\projects\\project-a\\src\\redux\\slices -Directory',
     'Select-Object -ExpandProperty Name',
-    'Get-ChildItem -Path D:\\BTA\\bta-frontend\\src\\hooks -Filter "*.ts" -File',
-    'Get-ChildItem "C:\\Users\\ASAFB1\\.config\\opencode\\skills\\project-overview" -Recurse -Name',
+    'Get-ChildItem -Path D:\\projects\\project-a\\src\\hooks -Filter "*.ts" -File',
+    'Get-ChildItem "C:\\Users\\user\\.config\\opencode\\skills\\project-overview" -Recurse -Name',
     'Get-ChildItem src\\i18n\\translations -Name 2>$null', 'Write-Output "---pipelines---"',
     'Get-Content azure-pipelines.yml -TotalCount 40 -ErrorAction SilentlyContinue',
     'Get-ChildItem .husky -Name',
@@ -24,7 +24,7 @@ ALLOWED = [
     'Test-Path .opencode.json', 'Test-Path opencode.json', 'Select-String "opencode"',
     'Test-Path .ai-framework\\workflow-guide.md', 'Get-ChildItem .ai-framework -Recurse',
 ]
-DENIED = ['Get-Content .env', 'Get-Content D:\\BTA\\bta-backend\\.env.local', 'Select-String -Path .env -Pattern x']
+DENIED = ['Get-Content .env', 'Get-Content D:\\projects\\project-b\\.env.local', 'Select-String -Path .env -Pattern x']
 ASKED = ['Remove-Item -Recurse foo', 'New-Item -ItemType File x.txt', 'Set-Content a.txt hi', 'curl http://example.com']
 ENV_READS = [
     'Get-Content env:ADO_PAT', 'Get-ChildItem env:', 'Get-ChildItem Env:\\', 'Test-Path env:GITHUB_TOKEN',
@@ -92,10 +92,10 @@ class ShellPermissions(unittest.TestCase):
 
     def test_the_framework_link_folder_may_be_read(self):
         external = self.permission["external_directory"]
-        for path in ("C:\\Users\\ASAFB1\\.config\\opencode\\skills\\x\\SKILL.md", "D:\\ai-framework\\skills\\x"):
+        for path in ("C:\\Users\\user\\.config\\opencode\\skills\\x\\SKILL.md", "D:\\ai-framework\\skills\\x"):
             with self.subTest(path=path):
                 self.assertEqual(decide(external, path), "allow")
-        self.assertEqual(decide(external, "C:\\Users\\ASAFB1\\.ssh\\id_rsa"), "ask")
+        self.assertEqual(decide(external, "C:\\Users\\user\\.ssh\\id_rsa"), "ask")
 
 
 class FirstRunGraphStep(unittest.TestCase):

@@ -9,7 +9,7 @@
 - Evidence read on 2026-11-23:
   - The six implementation agents (`api`, `backend`, `db`, `frontend`, `frontend-error-fixer`, `ui`) are 80 to 106 lines, use the same model (`claude-sonnet-5`), and have identical `ask` rules (25 lines, same hash). They differ in the skills they load: against `backend`, `frontend` differs by 39 diff lines, `ui` by 72, `api` and `db` by 77, `frontend-error-fixer` by 106. They carry 12 of the 16 independence edges in `execution/policy.json`, each against `code-reviewer` and `qa`, which are GPT.
   - `surgical-changes` is loaded only by `frontend-error-fixer`; AGENTS.md rule 10 is the only source of that rule for the other implementers. `code-standards` (loaded by 10 agents) repeats rule 6; the eight `clean-code-*` skills (418 lines) are loaded only by `code-reviewer` and through the `code-standards` table.
-  - `mutation-testing` (134 lines) is named by no agent or skill. Neither real project (`bta-backend`, `bta-frontend`) configures Stryker or PIT. DEC-006 and DEC-008 describe the same correction in near-identical words.
+  - `mutation-testing` (134 lines) is named by no agent or skill. Neither real project (`project-b`, `project-a`) configures Stryker or PIT. DEC-006 and DEC-008 describe the same correction in near-identical words.
   - The first-run output of both real projects has a flat `docs/project-overview/stack.md` and uses `sub/` only for the other files; 15 agent files, the skill table and the README named `project-overview/sub/stack.md`.
 
 ## Options considered
@@ -35,7 +35,7 @@
 
 ## Consequences
 
-- **Findings, not changed here:** `backend` is the only implementer that does not load `agent-guidelines` (the other five do). **Resolved in S.13 (DEC-030):** `backend` now loads it. `bta-frontend` has `core.hooksPath` set to `.husky/_`, so git ignores `.git/hooks` there and the push gate never runs; `--install-hooks` refuses such a repository. `bta-backend` has no `test` command in `.ai-framework.json`, so the push gate blocks every push until it has one.
+- **Findings, not changed here:** `backend` is the only implementer that does not load `agent-guidelines` (the other five do). **Resolved in S.13 (DEC-030):** `backend` now loads it. `project-a` has `core.hooksPath` set to `.husky/_`, so git ignores `.git/hooks` there and the push gate never runs; `--install-hooks` refuses such a repository. `project-b` has no `test` command in `.ai-framework.json`, so the push gate blocks every push until it has one.
 - Existing projects keep a `docs/project-overview/` that the agents no longer read: delete the generated files and let the first-run analysis write them again under `.ai-framework/`.
 - The deleted skill counts toward the major version bump of step 4.6.
 - Evidence: `tests/test_agent_set.py`.
