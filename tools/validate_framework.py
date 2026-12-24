@@ -742,8 +742,8 @@ def lint_git_context(agent: Agent) -> list[Issue]:
     return issues
 
 
-# QA runs the project's tests all day. Its own "*": ask would prompt on every run (F20, F30), so it must allow
-# the test runners, after the "*" rule. Add a runner to TEST_RUNNERS when a new stack needs one.
+# If QA gets its own "*": ask again, it would prompt on every test run (F20, F30), so this then requires the
+# test runners to be allowed after it. Add a runner to TEST_RUNNERS when a new stack needs one.
 TEST_RUNNER_AGENTS = ("qa",)
 TEST_RUNNERS = (
     "node --test", "npm test", "npm run test", "npx vitest run", "npx jest",

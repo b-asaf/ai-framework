@@ -3,7 +3,6 @@ description: QA engineer. Detects the test framework in use, writes missing unit
 mode: subagent
 permission:
   bash:
-    "*": ask
     "python *scripts*git-context.py*": allow
     "python3 *scripts*git-context.py*": allow
     "node --test": allow

@@ -50,20 +50,14 @@ class PythonRunners(unittest.TestCase):
                     if "*" in rules:
                         self.assertTrue(comes_after(rules, rule, "*"), rule)
 
-    def test_qa_keeps_its_own_fallback_and_backend_uses_the_global_one(self):
-        self.assertEqual(bash("qa")["*"], "ask")
-        self.assertNotIn("*", bash("backend"))
-
-    def test_the_read_only_reviewer_still_asks_before_running_repo_code(self):
-        rules = bash("code-reviewer")
-        self.assertEqual(rules["*"], "ask")
-        for rule in TEST_RUNNERS:
-            self.assertNotEqual(rules.get(rule), "allow", rule)
+    def test_the_reviewer_qa_and_backend_use_the_global_fallback(self):
+        for name in ("code-reviewer", "qa", "backend"):
+            with self.subTest(agent=name):
+                self.assertNotIn("*", bash(name))
 
     def test_the_reviewer_may_run_lizard_which_only_reads_source_files(self):
         rules = bash("code-reviewer")
         self.assertEqual(rules.get(LIZARD), "allow")
-        self.assertTrue(comes_after(rules, LIZARD, "*"))
 
     def test_the_repo_validator_is_not_allowed_in_the_generic_agents(self):
         for name in ("backend", "qa", "code-reviewer"):

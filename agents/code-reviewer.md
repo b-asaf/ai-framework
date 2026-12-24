@@ -3,15 +3,11 @@ description: Code reviewer. Lints, scans, and reviews every diff after implement
 mode: subagent
 permission:
   bash:
-    "*": ask
     "git *": deny
     "git status": allow
     "git log *": allow
     "git diff *": allow
     "git status *": allow
-    "git -C * status": allow
-    "git -C * log *": allow
-    "git -C * diff *": allow
     "python *scripts*git-context.py*": allow
     "python3 *scripts*git-context.py*": allow
     "python *scripts*static-analysis.py*": allow
@@ -299,13 +295,3 @@ APPROVED | APPROVED WITH ADVISORY NOTES | REQUEST CHANGES
 REQUEST CHANGES routes back to the relevant implementation agent with the list of BLOCKING items.
 APPROVED WITH ADVISORY NOTES means no BLOCKING items — the NON-BLOCKING list is informational.
 After fixes, static analysis reruns, then this review reruns.
-
-### Posting findings as real inline PR comments (optional, on request only)
-
-`code-reviewer` stays read-only and never does this on its own. If you have
-an open GitHub PR for the branch and want the findings posted as actual
-inline review comments (visible in GitHub's diff UI, not just this chat),
-ask for it explicitly after `/review` finishes — e.g. "post these as inline
-PR comments." That runs through `gh pr review`/`gh api`, which falls under
-this agent's `"*": ask` permission gate, so you'll get a confirmation prompt
-before anything is posted. Requires `gh` authenticated (`gh auth status`).

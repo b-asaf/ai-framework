@@ -452,14 +452,19 @@ def _eol(line):
 
 
 def _deny_bash_default(lines, end):
-    """The catch-all entry that opens the bash map becomes a deny, when there is exactly one."""
-    found = [
-        index
-        for index in range(2, end)
-        if lines[index].rstrip(_EOLS) == '    "*": ask' and lines[index - 1].rstrip(_EOLS) == "  bash:"
-    ]
-    if len(found) == 1:
-        lines[found[0]] = DENY_ALL + _eol(lines[found[0]])
+    """The bash map opens with a catch-all deny: a catch-all ask is replaced, a map without a catch-all gets one."""
+    maps = [index for index in range(1, end) if lines[index].rstrip(_EOLS) == "  bash:"]
+    if len(maps) != 1:
+        return
+    index = maps[0] + 1
+    if lines[index].rstrip(_EOLS) == '    "*": ask':
+        lines[index] = DENY_ALL + _eol(lines[index])
+        return
+    while index < end and lines[index].startswith("    "):
+        if lines[index].startswith('    "*":'):
+            return
+        index += 1
+    lines.insert(maps[0] + 1, DENY_ALL + _eol(lines[maps[0]]))
 
 
 def _deny_external_directory(lines, end):
@@ -476,7 +481,7 @@ def _deny_external_directory(lines, end):
 def deny_unanswerable_asks(text):
     """The agent file for a headless run: an ask that nobody can answer ends the run without a reply (F13, F78).
 
-    In the per-run copy only, the bash catch-all ask becomes a deny and external_directory gets a catch-all
+    In the per-run copy only, the bash map gets a catch-all deny and external_directory gets a catch-all
     deny before its allows, so an unlisted command or path is an error the agent can work around. Every other
     rule keeps its place and the line endings are kept. A file without the expected lines is returned unchanged.
     """

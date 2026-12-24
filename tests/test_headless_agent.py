@@ -65,6 +65,10 @@ class DenyUnanswerableAsks(unittest.TestCase):
                 self.assertIn('  external_directory:\n    "*": deny\n', head)
                 self.assertNotIn('"*": ask', head)
 
+    def test_a_bash_map_without_a_catch_all_gets_the_deny(self):
+        agent = '---\nmode: subagent\npermission:\n  bash:\n    "git *": deny\n  edit:\n    "*": deny\n---\nBody.\n'
+        self.assertIn('  bash:\n    "*": deny\n    "git *": deny\n', adapter.deny_unanswerable_asks(agent))
+
     def test_prepare_run_dir_writes_the_headless_agent(self):
         with tempfile.TemporaryDirectory() as tmp:
             setup = adapter.prepare_run_dir(tmp, "qa", REVIEWER, "m/one")
