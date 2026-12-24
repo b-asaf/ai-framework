@@ -70,9 +70,20 @@ Findings:
 - **A missing security scan has no rule.** One review approved with the scan pending and another blocked for it (F69).
 - **No cap on the review loop.** Session C went through four fix rounds with successive findings on the same change (complexity, formatting, a boolean expression, a parameter count).
 
-Limits: there is no baseline, so nothing is compared; the sample is one product on one day; whether the framework's pre-push gate ran in those repositories was not checked; "Allow once" approvals are not recorded; the untried features listed in decision #24 were not checked; the section 7 criteria are not re-checked yet.
+Limits: there is no baseline, so nothing is compared; the sample is one product on one day; whether the framework's pre-push gate ran in those repositories was not checked; "Allow once" approvals are not recorded; the untried features listed in decision #24 were not checked; the section 7 criteria are re-checked below.
 
 **Verdict: keep.** Proposed 2026-12-24; merging this change records the developer's acceptance. **Gatekeeper tier: stays for now.** Its catch and its miss are both checks that code can make. Decide again with item 1 of `docs/improvement-plan.md`, when code can read the review verdict and check for stray files.
+
+### Section 7 re-check (2026-12-24)
+
+Run before the 2.0.0 bump (step 4.6, decision #24).
+
+| Criterion | Result |
+|---|---|
+| Install and update stay simple | Met. A fresh clone passes the validator and the routing check, and `setup.py --verify` passes on the live install. `setup.py` was not run inside the clone. The framework repository's own hooks were out of date and needed `setup.py --install-hooks`. |
+| A new role is cheap and safe | Partly met. Safe: a missing profile entry and a `model:` line are both reported. Not 2 files: a new subagent also needs a delegation reference in another agent, and `routing.json` has to be regenerated. For a missing profile entry the validator also says "no `model:` field set", which is misleading because adding that field is an error. |
+| Health check is one command | Met for what was tried: the validator fails on a changed `routing.json`. Its other checks were not broken one by one. |
+| No Claude-only assumption | Met for the Claude and GPT families, on the earlier benchmarks (not re-run). `--live-models` passes. The default model in `opencode.json` is a Claude model and is not part of the profile. |
 
 ### Gatekeeper classification (step 3A.1, 2026-11-03)
 

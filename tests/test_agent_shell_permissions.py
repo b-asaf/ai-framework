@@ -88,7 +88,8 @@ class AgentShellPermissions(unittest.TestCase):
                     self.assertNotEqual(decide(merged(name), command), expected_not)
 
     def test_all_the_agents_were_found(self):
-        self.assertEqual(len(NAMES), 15)
+        routed = json.loads((REPO / "execution" / "routing.json").read_text(encoding="utf-8-sig"))["agent"]
+        self.assertEqual(NAMES, sorted(routed))
 
     def test_no_bash_block_has_a_catch_all_allow(self):
         self.assertNotIn(("*", "allow"), GLOBAL)

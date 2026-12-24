@@ -1,4 +1,5 @@
 import glob
+import re
 import unittest
 from pathlib import Path
 
@@ -36,9 +37,15 @@ class ReleaseGateText(unittest.TestCase):
         self.assertIn("**Soak baseline and the Phase 2 gate (decided 2026-11-29):**", text)
         self.assertIn("90 to 100% by model", text)
 
-    def test_the_version_is_not_bumped_before_the_gate_is_met(self):
-        setup = read(REPO / "setup.py")
-        self.assertIn('FRAMEWORK_VERSION = "1.9.0"', setup)
+    def test_the_version_is_the_same_in_setup_readme_and_changelog(self):
+        version = re.search(r'FRAMEWORK_VERSION = "([\d.]+)"', read(REPO / "setup.py")).group(1)
+        self.assertIn(f"**Version {version}**", read(REPO / "README.md"))
+        self.assertIn(f"## v{version} ", read(REPO / "CHANGELOG.md"))
+
+    def test_dec_015_records_the_verdict_and_the_section_7_re_check(self):
+        text = read(glob.glob(str(REPO / "docs" / "decisions" / "DEC-015*.md"))[0])
+        self.assertIn("**Verdict: keep.**", text)
+        self.assertIn("### Section 7 re-check (2026-12-24)", text)
 
 
 if __name__ == "__main__":
