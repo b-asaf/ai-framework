@@ -54,6 +54,8 @@ class CommitStaging(unittest.TestCase):
 
     def test_no_live_instruction_stages_everything(self):
         for name, text in self.live_texts().items():
+            if text.startswith("---"):
+                text = text.split("---", 2)[2]  # the front matter holds the deny rules for these
             with self.subTest(file=name):
                 self.assertNotIn("git add .", text)
                 self.assertNotIn("git add -A", text)

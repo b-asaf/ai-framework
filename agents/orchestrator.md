@@ -60,6 +60,29 @@ permission:
     "*Environment]::*": deny
     "* > *": deny
     "*>>*": deny
+    "git diff*.env*": deny
+    "git log*.env*": deny
+    "git diff*.npmrc*": deny
+    "git log*.npmrc*": deny
+    "git diff*.pem*": deny
+    "git log*.pem*": deny
+    "git diff*id_rsa*": deny
+    "git log*id_rsa*": deny
+    "git diff*.git-credentials*": deny
+    "git log*.git-credentials*": deny
+    "git diff*auth.json*": deny
+    "git log*auth.json*": deny
+    "git *--output*": deny
+    "git add .": deny
+    "git add . *": deny
+    "git add -A*": deny
+    "git add --all*": deny
+    "git add*.env": deny
+    "git add*.env *": deny
+    "git add*.env.local*": deny
+    "git add*.env.production*": deny
+    "git branch -M *": deny
+    "git branch -f *": deny
   edit: deny
   write: deny
   task:
