@@ -9,6 +9,8 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **A check keeps real project names out of the repository (`tools/check_names.py`; not wired into a hook yet).** `python tools/check_names.py` reads a private map of real names (outside the repository: `AI_FRAMEWORK_NAMES_MAP`, `--map`, or `../ai-framework-private/names-map.txt`) and fails on any tracked file or file name that contains one; the output is `path:line` and never a name. Without the map it is skipped, so a clone or CI needs nothing. The test uses a made-up name. Commit messages and PR titles are not checked.
+
 - **Names of real projects and a Windows user name are replaced by generic ones (DEC-039; docs and tests only).** The decisions, the transition plan, the CHANGELOG and two tests used the names of the projects the framework ran on; they are now `project-a` to `project-d`, and a user name in a test is `user`. Meaning, dates and numbers are unchanged, and git history is not rewritten. No framework behavior changes.
 
 - **The six implementers use the global edit rules (DEC-038 amended).** `api`, `backend`, `db`, `frontend`, `frontend-error-fixer` and `ui` had their own `edit` and `write` maps (`"*": allow` and an ask for twelve manifests and lockfiles). A map of an agent comes after the global rules, so it overrode the new denies for `.git/` and secret files. Both maps are removed (28 lines in each file). For these agents `.ai-framework.json`, CI and hook files and the live framework's files now ask, and `.git/` and secret files are denied; manifests and lockfiles still ask. **After pulling:** restart OpenCode.

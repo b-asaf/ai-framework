@@ -443,7 +443,7 @@ skills/                     ← 44 skill folders (most have a ## Quick reference
 commands/                   ← slash commands (/task, /quick, /oversize, /review, /first-run, /handoff)
 hooks/                      ← git hooks (commit-msg and pre-push are one launcher over execution/verification/hook.py — copied into new repos via git init.templateDir; `python setup.py --install-hooks <repo>` installs them in an existing repo)
 scripts/                    ← helpers that run during a task, called by agents, hooks and gates (git-context.py, static-analysis.py, quick-lane-check.py, diff-size-check.py, build-verify.py, graph.py, open-draft-pr.py); linked into your tool config folders by setup.py
-tools/                      ← maintainer tooling, not linked into any tool: validate_framework.py, generate_routing.py, usage.py (run record report), and lib/ (shared code that the validator and the runner import)
+tools/                      ← maintainer tooling, not linked into any tool: validate_framework.py, generate_routing.py, usage.py (run record report), check_names.py (names guard), and lib/ (shared code that the validator and the runner import)
 execution/                  ← work that code runs and checks: runner/ (headless agent runs and benchmarks), verification/ (the pre-push gate), profiles/, policy.json and routing.json (which model runs which role), schemas/
 tests/                      ← the unittest suite (`python -m unittest`) and the benchmark evidence in tests/bench/
 
@@ -463,7 +463,7 @@ docs/
   session-summary.md        ← current framework state — load at start of new session
 ```
 
-**`scripts/` and `tools/` are different on purpose (DEC-024).** `scripts/` holds helpers that run during a task: agents, hooks and gates call them by path, and `setup.py` links the folder into your tool config folders. `tools/` is for whoever maintains the framework: the validator, the routing generator, the run record report and their shared code. It is not linked into any tool and agents do not call it; the runner in `execution/` imports `tools/lib`. A test (`tests/test_readme_folders.py`) fails when a top-level folder is missing from the block above.
+**`scripts/` and `tools/` are different on purpose (DEC-024).** `scripts/` holds helpers that run during a task: agents, hooks and gates call them by path, and `setup.py` links the folder into your tool config folders. `tools/` is for whoever maintains the framework: the validator, the routing generator, the run record report, the names guard and their shared code. It is not linked into any tool and agents do not call it; the runner in `execution/` imports `tools/lib`. A test (`tests/test_readme_folders.py`) fails when a top-level folder is missing from the block above.
 
 **Agent model assignments:**
 
