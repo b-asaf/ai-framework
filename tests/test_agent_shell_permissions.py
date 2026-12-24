@@ -127,6 +127,12 @@ class AgentShellPermissions(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(decide(merged("orchestrator"), command), "allow")
 
+    def test_agent_allows_do_not_override_the_git_denies(self):
+        commands = ["git diff -- .env", "git log -p -- .env", "git diff --output=x", "git log -1 > out.txt",
+                    "git add .", "git add -A", "git add .env", "git branch -M x"]
+        self.check_all(commands, NAMES, "allow")
+        self.assertEqual(decide(merged("orchestrator"), "git add .env.example"), "allow")
+
     def test_no_agent_may_install_packages_without_asking(self):
         self.check_all(INSTALLS, NAMES, "allow")
 

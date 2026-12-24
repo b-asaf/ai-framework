@@ -15,6 +15,21 @@ permission:
     "python *scripts*graph.py*": allow
     "python3 *scripts*graph.py*": allow
     "python -m lizard *": allow
+    "git diff*.env*": deny
+    "git log*.env*": deny
+    "git diff*.npmrc*": deny
+    "git log*.npmrc*": deny
+    "git diff*.pem*": deny
+    "git log*.pem*": deny
+    "git diff*id_rsa*": deny
+    "git log*id_rsa*": deny
+    "git diff*.git-credentials*": deny
+    "git log*.git-credentials*": deny
+    "git diff*auth.json*": deny
+    "git log*auth.json*": deny
+    "git *--output*": deny
+    "* > *": deny
+    "*>>*": deny
   external_directory:
     'D:\ai-framework\skills\linting-tools\references\*': allow
   edit: deny

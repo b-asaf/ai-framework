@@ -50,8 +50,11 @@ class ImplementerDrift(unittest.TestCase):
         self.assertTrue(shared)
         for agent in IMPLEMENTERS:
             with self.subTest(agent=agent):
-                expected = shared + BACKEND_EXTRA if agent == "backend" else shared
-                self.assertEqual(bash_rules(agent), expected)
+                rules = bash_rules(agent)
+                if agent == "backend":
+                    self.assertTrue(set(BACKEND_EXTRA) <= set(rules))
+                    rules = [rule for rule in rules if rule not in BACKEND_EXTRA]
+                self.assertEqual(rules, shared)
 
     def test_every_implementer_loads_build_verify(self):
         for agent in IMPLEMENTERS:
