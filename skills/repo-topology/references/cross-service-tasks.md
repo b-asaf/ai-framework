@@ -44,33 +44,9 @@ Each service gets its own PR, merged in dependency order:
 
 **Rule:** never merge a consumer PR before the provider PR. CI will catch it, but it wastes a pipeline run.
 
-### Step 4 — Branch instructions per repo
+### Step 4 — Branch per repo
 
-For multi-repo projects, the orchestrator must tell the developer which branch to create in which repo:
-
-```
-For this task you need branches in 3 repos:
-
-1. Please run in ./payments-service:
-   git checkout -b feat/payment-webhook-producer
-
-2. Please run in ./notifications-service:
-   git checkout -b feat/payment-webhook-consumer
-
-3. Please run in ./frontend:
-   git checkout -b feat/payment-webhook-ui
-
-Confirm all three branches are open before I start implementation.
-```
-
-For monorepos, one branch covers all changes:
-```
-This task touches 3 packages in the monorepo.
-Please run in the repo root:
-  git checkout -b feat/payment-webhook
-
-All package changes go on this branch.
-```
+The orchestrator creates each branch itself, in the repo of the current PR (bash `workdir`), and says which branch it created where. For a monorepo, one branch covers all packages.
 
 ## Shared code changes (monorepo)
 

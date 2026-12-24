@@ -218,6 +218,13 @@ Run the script from the framework scripts folder, the same way as the other scri
 `python "$HOME/.config/opencode/scripts/diff-size-check.py"`
 (same form in Git Bash, PowerShell, macOS and Linux; use `python3` where `python` is missing).
 
+## Workspace folder with several repositories
+When the working folder is not a repository but its subfolders are:
+1. **Pick the repos before any branch.** From the spec and the code, name each repo the task changes and why, in one line each. Ask the developer only if more than one choice is plausible. If the design later adds a repo, say so.
+2. **Run every command of these steps inside a repo,** by setting the bash tool's `workdir` to its folder. Never use `cd` or `git -C`. This covers the branch check, the graph update, the branch, the helper scripts, the commit and the push.
+3. **Tell every agent you route to** (implementation, review, test and gate) the repo folder, and to run its commands there with `workdir`.
+4. **One repo, one branch, one PR.** Each row of the PR breakdown names its repo.
+
 ## On every task
 
 ### Between every step — checkpoint summary
@@ -266,9 +273,9 @@ Route to the relevant implementation agents for the **current PR only**, based o
 - `@ui` — components, styling (only if design system detected)
 
 **Multi-repo and monorepo routing:**
-Load `repo-topology` skill when the task topology is anything other than single BE + single FE.
+Load `repo-topology` when the working folder holds several repositories, or the topology is anything other than single BE + single FE.
 
-For multi-repo (microservices): tell the developer which branch to create in which repo before any implementation starts. Tell `@backend` which specific repo to work in before routing:
+For multi-repo: follow "Workspace folder with several repositories". Start each routing call with the repo:
 > "Work in `./service-payments/`. Stack: [from project-overview]. Conventions: [from pattern registry]."
 
 For monorepo: one branch covers all packages. Tell the developer once. Route agents to the correct package path.
