@@ -5,7 +5,6 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 IMPLEMENTERS = ("api", "backend", "db", "frontend", "frontend-error-fixer", "ui")
-HEADLESS_ASK = ("code-reviewer", "qa")
 RULE = re.compile(r"""^    ["'](.+)["']: (\w+)\s*$""")
 PROMPT_READS = [
     'echo "--vite.config--"',
@@ -96,11 +95,16 @@ class AgentShellPermissions(unittest.TestCase):
             with self.subTest(agent=name):
                 self.assertNotIn(("*", "allow"), own_rules(name))
 
-    def test_only_the_headless_agents_keep_their_own_catch_all_ask(self):
+    def test_no_agent_keeps_its_own_catch_all_ask(self):
         for name in NAMES:
             with self.subTest(agent=name):
-                if dict(own_rules(name)).get("*") == "ask":
-                    self.assertIn(name, HEADLESS_ASK)
+                self.assertNotEqual(dict(own_rules(name)).get("*"), "ask")
+
+    def test_the_reviewer_and_qa_get_the_global_denies(self):
+        for name in ("code-reviewer", "qa"):
+            for command in SECRETS + REDIRECTS:
+                with self.subTest(agent=name, command=command):
+                    self.assertEqual(decide(merged(name), command), "deny")
 
     def test_the_implementers_may_run_the_read_only_commands_of_the_real_prompts(self):
         for name in IMPLEMENTERS:

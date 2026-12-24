@@ -401,8 +401,6 @@ A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change
 
 Runs entirely on your existing Claude Code/OpenCode session — no API key, no CI, no separate account.
 
-**Want the findings as real inline GitHub PR comments**, not just in chat? `code-reviewer` stays read-only by default — ask for it explicitly after `/review` finishes (e.g. "post these as inline PR comments"). Requires an open PR and `gh` authenticated; you'll get a confirmation prompt before anything is posted.
-
 **Reviewing someone else's pushed branch:** works the same way — pull it locally first, then run `/review` exactly as above. It doesn't matter whose branch it is; the diff is always taken against the base branch, not against your own history.
 
 ```bash
