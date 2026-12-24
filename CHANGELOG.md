@@ -9,6 +9,8 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **OpenCode uses Git Bash on Windows (DEC-044).** With PowerShell, commands containing a bare `--` ran without a permission check. **After pulling:** run `python setup.py`, then restart OpenCode.
+
 ---
 
 ## v2.0.0 — 2026-12-24 — role, profile and policy separation, gates decided in code
