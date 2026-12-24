@@ -48,6 +48,32 @@ Comparison is per task, not by averages. A task with an "unknown" baseline value
 - **Soak verdict (step 4.5):** keep, extend or revert, based on 5 real PRs compared with the baseline. It includes the gatekeeper comparison that replaces the separate replay of 3A.4 (decided 2026-11-06): the judgment items let no more defects escape than the baseline did; then decide whether the tier can drop.
 - **Soak baseline and the Phase 2 gate (decided 2026-11-29):** no private baseline file with past tasks was found, so the first soak PRs set the baseline and the comparison starts from there; the verdict is weaker for it and says so. Schema validity of 90 to 100% by model (E9: 100%, 95%, 90%; retest: 9, 8 and 8 of 9, the undiagnosed failures explained by F58 and F59) is accepted as "at or near 100%", with no rerun. Gemini is not part of the gate (decision #27, DEC-037).
 
+### Soak record (step 4.5, recorded 2026-12-24)
+
+Five pull requests on `project-c` (four frontend, one backend), opened on 2026-12-17 from four orchestrator sessions, with the live framework at DEC-034 (commit `65e468a`, read from the reflog of the live checkout). They count toward the soak by decision #28.
+
+| Session | PRs | Assistant messages | Tokens (M) | Cost (USD) | `task` calls | Tool errors (rule denials) | Code review sessions | Gatekeeper |
+|---|---|---|---|---|---|---|---|---|
+| A | 1 | 116 | 5.2 | 3.18 | 15 | 7 (5) | 1: approved with notes | pass |
+| B | 2 | 193 | 9.3 | 5.65 | 19 | 18 (11) | 3: one stopped at the first-run check, two approved with notes | fail, pass, pass |
+| C | 1 | 190 | 7.8 | 3.66 | 19 | 19 (11) | 5: all requested changes | pass |
+| D | 1 | 214 | 18.5 | 7.13 | 19 | 7 (6) | 1: approved | pass |
+| Total | 5 | 713 | 40.8 | 19.62 | 72 | 51 (33) | | |
+
+Counts include child sessions, and cost is OpenCode's estimate (about 3.92 USD per pull request). Each session is over the Rule 14 limit of 8 responses; counting across child sessions makes this a proxy. No model-not-found errors.
+
+Findings:
+
+- **One escaped defect, from a wrong spec.** In session B the confirmed spec of the backend change was wrong and the code followed it. A later change fixed the result. Plan review, code review, QA and the gatekeeper did not question the spec.
+- **One gatekeeper catch.** An unrelated, uncommitted configuration change in the working tree (session B).
+- **One gatekeeper miss.** In session C the last review verdict was REQUEST CHANGES, only because the security scans had no results, and the gatekeeper marked code review as passed. No developer waiver was found in the session text that was searched.
+- **A missing security scan has no rule.** One review approved with the scan pending and another blocked for it (F69).
+- **No cap on the review loop.** Session C went through four fix rounds with successive findings on the same change (complexity, formatting, a boolean expression, a parameter count).
+
+Limits: there is no baseline, so nothing is compared; the sample is one product on one day; whether the framework's pre-push gate ran in those repositories was not checked; "Allow once" approvals are not recorded; the untried features listed in decision #24 were not checked; the section 7 criteria are not re-checked yet.
+
+**Verdict: keep.** Proposed 2026-12-24; merging this change records the developer's acceptance. **Gatekeeper tier: stays for now.** Its catch and its miss are both checks that code can make. Decide again with item 1 of `docs/improvement-plan.md`, when code can read the review verdict and check for stray files.
+
 ### Gatekeeper classification (step 3A.1, 2026-11-03)
 
 Every checklist item of `agents/gatekeeper.md`, labeled. "Decided by" names what decides the fact today. "3A.4" says what the trim does with the item.
