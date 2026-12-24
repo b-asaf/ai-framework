@@ -695,6 +695,59 @@ def install_graphify():
     _need_action("graphify CLI is not installed",
                  f"Run: uv tool install {GRAPHIFY_PACKAGE}, and make sure the uv tool folder is on PATH")
 
+# ── OpenCode shell (DEC-044) ───────────────────────────────────────────────────
+# With PowerShell, OpenCode runs a command containing a bare " -- " without any
+# permission check. Git Bash is set in a machine-local file, because its path
+# differs per machine; OpenCode merges it with the linked opencode.json.
+
+def find_git_bash():
+    """bash.exe of the installed Git for Windows, or None."""
+    try:
+        done = subprocess.run(["git", "--exec-path"], capture_output=True, text=True)
+    except OSError:
+        return None
+    for folder in Path(done.stdout.strip()).parents:
+        bash = folder / "bin" / "bash.exe"
+        if bash.is_file():
+            return bash
+    return None
+
+def _read_local_config(path):
+    """The config as a dict, {} when the file is missing, None when it cannot be read as plain JSON."""
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+def _uses_bash(config):
+    return str((config or {}).get("shell", "")).replace("\\", "/").lower().endswith("bash.exe")
+
+def set_opencode_shell(det, write=True):
+    """Make OpenCode on Windows run commands with Git Bash; write=False only reports."""
+    if not (IS_WIN and det["opencode"]):
+        return True
+    bold("OpenCode shell:")
+    path = OPENCODE_DIR / "opencode.jsonc"
+    config = _read_local_config(path)
+    if _uses_bash(config):
+        ok(f"Git Bash is set in {path.name}")
+        return True
+    bash = find_git_bash()
+    if write and bash and config is not None and "shell" not in config:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        config["shell"] = bash.as_posix()
+        path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+        ok(f"set Git Bash in {path.name}; restart OpenCode")
+        return True
+    warn("OpenCode is not set to use Git Bash: some commands run without a permission check")
+    _need_action("OpenCode does not use Git Bash",
+                 f'Set "shell" to the full path of Git\'s bin/bash.exe in {path}',
+                 "Then restart OpenCode.")
+    return False
+
 # ── PR/MR provider tooling ───────────────────────────────────────────────────
 
 def check_pr_provider():
@@ -791,6 +844,9 @@ def verify_only():
     check_model_routing(det)
     print()
 
+    set_opencode_shell(det, write=False)
+    print()
+
     check_pr_provider()
     print()
 
@@ -862,6 +918,9 @@ def main():
     # 1. Symlinks + verification
     done, errors, warnings = apply_links(links)
     all_ok = print_verification_summary(errors, warnings)
+    print()
+
+    set_opencode_shell(det)
     print()
 
     # 2. VS Code
