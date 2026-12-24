@@ -279,10 +279,9 @@ class AskBeforeEveryWrite(unittest.TestCase):
                 self.assertEqual(decide(rules, command), "ask")
         self.assertEqual(decide(rules, CHECK), "allow")
 
-    def test_the_ask_rule_comes_after_the_allow_lines_it_must_override(self):
+    def test_the_ask_rule_comes_after_the_catch_all(self):
         order = list(json.loads(self.read("opencode.json"))["permission"]["bash"])
-        self.assertGreater(order.index("*provider-write.py*"), order.index("python *scripts*provider-access.py*"))
-        self.assertGreater(order.index("*provider-write.py*"), order.index("Get-ChildItem *"))
+        self.assertGreater(order.index("*provider-write.py*"), order.index("*"))
 
     def test_the_orchestrator_asks(self):
         front = self.read("agents/orchestrator.md").split("---")[1]

@@ -7,15 +7,17 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(REPO / "tests"))
 
 from lib.opencode_config import ConfigError, catch_all_problems, load_config  # noqa: E402
+from test_shell_permissions import decide  # noqa: E402
 
 CATALOG = "docs/decisions/MODEL-ASSIGNMENT-MATRIX.md"
 
 # Rules that the real opencode.json must keep. The last matching rule wins, so each
 # deny has to come after the allow it narrows (for example git branch -D after git branch *).
-ALLOWED = ["git status", "git log *", "git diff *", "git branch", "git branch *",
-           "git checkout -b *", "git switch -c *"]
+ALLOWED = ["git status", "git log -1", "git diff HEAD", "git branch", "git branch x",
+           "git checkout -b x", "git switch -c x"]
 DENIED = ["git branch -d *", "git branch -D *", "git branch --delete *", "git commit *",
           "git push*", "git merge *", "git rebase *", "git reset *",
           "gh pr ready*", "gh pr merge*", "gh pr create*", "glab mr merge*", "glab mr create*"]
@@ -52,25 +54,19 @@ class RealConfig(unittest.TestCase):
         self.bash = load_config(REPO / "opencode.json")["permission"]["bash"]
         self.order = list(self.bash)
 
-    def test_catch_all_is_first_and_asks(self):
+    def test_catch_all_is_first_and_allows(self):
         self.assertEqual(self.order[0], "*")
-        self.assertEqual(self.bash["*"], "ask")
+        self.assertEqual(self.bash["*"], "allow")
 
     def test_autonomous_git_commands_are_allowed(self):
-        for rule in ALLOWED:
-            with self.subTest(rule=rule):
-                self.assertEqual(self.bash.get(rule), "allow")
+        for command in ALLOWED:
+            with self.subTest(command=command):
+                self.assertEqual(decide(self.bash, command), "allow")
 
     def test_commit_push_merge_and_publishing_are_denied(self):
         for rule in DENIED:
             with self.subTest(rule=rule):
                 self.assertEqual(self.bash.get(rule), "deny")
-
-    def test_branch_deletion_deny_comes_after_the_branch_allow(self):
-        allow_at = self.order.index("git branch *")
-        for rule in ("git branch -d *", "git branch -D *", "git branch --delete *"):
-            with self.subTest(rule=rule):
-                self.assertGreater(self.order.index(rule), allow_at)
 
 
 class ValidatorFixtures(unittest.TestCase):

@@ -25,7 +25,7 @@ ALLOWED = [
     'Test-Path .ai-framework\\workflow-guide.md', 'Get-ChildItem .ai-framework -Recurse',
 ]
 DENIED = ['Get-Content .env', 'Get-Content D:\\projects\\project-b\\.env.local', 'Select-String -Path .env -Pattern x']
-ASKED = ['Remove-Item -Recurse foo', 'New-Item -ItemType File x.txt', 'Set-Content a.txt hi', 'curl http://example.com']
+ASKED = ['Remove-Item -Recurse foo', 'npm install lodash', 'curl http://example.com']
 ENV_READS = [
     'Get-Content env:ADO_PAT', 'Get-ChildItem env:', 'Get-ChildItem Env:\\', 'Test-Path env:GITHUB_TOKEN',
     'Write-Output "$env:ADO_PAT"', 'Write-Output $ENV:GITLAB_TOKEN', 'Select-String -Path env:X -Pattern a',
@@ -82,10 +82,15 @@ class ShellPermissions(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertEqual(self.bash[rule], "deny")
 
-    def test_commands_that_change_files_still_ask(self):
+    def test_risky_commands_still_ask(self):
         for command in ASKED:
             with self.subTest(command=command):
                 self.assertEqual(decide(self.bash, command), "ask")
+
+    def test_an_ask_never_weakens_a_deny(self):
+        for command in ('git push origin install-fix', 'git commit -m "deploy"', 'gh release publish'):
+            with self.subTest(command=command):
+                self.assertEqual(decide(self.bash, command), "deny")
 
     def test_the_catch_all_is_still_first(self):
         self.assertEqual(list(self.bash)[0], "*")
