@@ -17,15 +17,10 @@ class GlobalPermissions(unittest.TestCase):
     def permission(self):
         return json.loads(read(REPO / "opencode.json"))["permission"]
 
-    def test_helper_scripts_are_allowed_after_the_catch_all(self):
+    def test_shell_commands_run_unless_a_rule_says_otherwise(self):
         bash = self.permission()["bash"]
-        order = list(bash)
-        for name in ("git-context.py", "graph.py"):
-            for exe in ("python", "python3"):
-                rule = f"{exe} *scripts*{name}*"
-                with self.subTest(rule=rule):
-                    self.assertEqual(bash.get(rule), "allow")
-                    self.assertGreater(order.index(rule), order.index("*"))
+        self.assertEqual(list(bash)[0], "*")
+        self.assertEqual(bash["*"], "allow")
 
     def test_generated_files_may_be_edited_and_the_project_config_still_asks(self):
         edit = self.permission()["edit"]

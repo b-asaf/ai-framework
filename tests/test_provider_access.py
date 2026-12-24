@@ -2,6 +2,7 @@ import base64
 import importlib.util
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -10,6 +11,9 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tests"))
+from test_shell_permissions import decide  # noqa: E402
+
 SCRIPT = REPO / "scripts" / "provider-access.py"
 SPEC = importlib.util.spec_from_file_location("provider_access", SCRIPT)
 pa = importlib.util.module_from_spec(SPEC)
@@ -228,12 +232,10 @@ class NoWritesAndText(unittest.TestCase):
 
     def test_the_default_agent_may_run_the_script(self):
         bash = json.loads(self.read("opencode.json"))["permission"]["bash"]
-        order = list(bash)
         for exe in ("python", "python3"):
-            rule = f"{exe} *scripts*provider-access.py*"
-            with self.subTest(rule=rule):
-                self.assertEqual(bash.get(rule), "allow")
-                self.assertGreater(order.index(rule), order.index("*"))
+            command = f"{exe} scripts/provider-access.py check"
+            with self.subTest(command=command):
+                self.assertEqual(decide(bash, command), "allow")
 
     def test_first_run_checks_the_git_host_and_never_asks_for_a_token(self):
         text = self.read("skills/first-run-analysis/SKILL.md")

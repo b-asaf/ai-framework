@@ -91,8 +91,7 @@ class AgentShellPermissions(unittest.TestCase):
         routed = json.loads((REPO / "execution" / "routing.json").read_text(encoding="utf-8-sig"))["agent"]
         self.assertEqual(NAMES, sorted(routed))
 
-    def test_no_bash_block_has_a_catch_all_allow(self):
-        self.assertNotIn(("*", "allow"), GLOBAL)
+    def test_no_agent_block_has_a_catch_all_allow(self):
         for name in NAMES:
             with self.subTest(agent=name):
                 self.assertNotIn(("*", "allow"), own_rules(name))
