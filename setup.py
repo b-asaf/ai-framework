@@ -38,7 +38,7 @@ HOME = Path.home()
 
 # Single source of truth for the framework version. Bump this and add a
 # matching CHANGELOG.md entry together — README and --verify both read this.
-FRAMEWORK_VERSION = "1.9.0"
+FRAMEWORK_VERSION = "2.0.0"
 
 OPENCODE_DIR     = HOME / ".config" / "opencode"
 CLAUDE_DIR       = HOME / ".claude"

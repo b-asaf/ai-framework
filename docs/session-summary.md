@@ -4,6 +4,12 @@
 
 ---
 
+## Release 2.0.0 (2026-12-24)
+
+The 4.5 soak verdict is keep (DEC-015). Next: `docs/improvement-plan.md`, and the open steps of `docs/transition-plan.md`.
+
+---
+
 ## What this framework is
 
 An agentic development framework wired globally into every AI coding tool via symlinks.
