@@ -9,6 +9,8 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **The 4.5 soak is recorded (DEC-015, decision #28; docs only).** Five pull requests on `project-c`, with one escaped defect from a wrong spec, one gatekeeper catch and one miss. Proposed verdict: keep; the gatekeeper stays for now. The section 7 criteria are still to be re-checked before 2.0.0.
+
 - **A check keeps real project names out of the repository (`tools/check_names.py`; not wired into a hook yet).** `python tools/check_names.py` reads a private map of real names (outside the repository: `AI_FRAMEWORK_NAMES_MAP`, `--map`, or `../ai-framework-private/names-map.txt`) and fails on any tracked file or file name that contains one; the output is `path:line` and never a name. Without the map it is skipped, so a clone or CI needs nothing. The test uses a made-up name. Commit messages and PR titles are not checked.
 
 - **Names of real projects and a Windows user name are replaced by generic ones (DEC-039; docs and tests only).** The decisions, the transition plan, the CHANGELOG and two tests used the names of the projects the framework ran on; they are now `project-a` to `project-d`, and a user name in a test is `user`. Meaning, dates and numbers are unchanged, and git history is not rewritten. No framework behavior changes.
