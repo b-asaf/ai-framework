@@ -16,6 +16,7 @@ def no_duplicates(pairs):
 
 CONFIG = json.loads((REPO / "opencode.json").read_text(encoding="utf-8-sig"), object_pairs_hook=no_duplicates)
 EDIT = list(CONFIG["permission"]["edit"].items())
+READ = list(CONFIG["permission"]["read"].items())
 
 DENIED = [
     r"D:\p\.git\config", "/p/.git/hooks/pre-push", r"D:\p\.env", r"D:\p\.env.local", r"D:\p\.npmrc",
@@ -53,6 +54,21 @@ def decide(path):
 def agent_front(name):
     lines = (REPO / "agents" / f"{name}.md").read_text(encoding="utf-8-sig").replace("\r\n", "\n").split("\n")
     return lines[1:lines.index("---", 1)]
+
+
+class SecretReads(unittest.TestCase):
+    def decision(self, path):
+        return [action for pattern, action in READ if matches(pattern, path)][-1]
+
+    def test_secret_files_cannot_be_read(self):
+        for path in (p for p in DENIED if ".git\\" not in p and "/.git/" not in p):
+            with self.subTest(path=path):
+                self.assertEqual(self.decision(path), "deny")
+
+    def test_other_files_can_be_read(self):
+        for path in ALLOWED:
+            with self.subTest(path=path):
+                self.assertEqual(self.decision(path), "allow")
 
 
 class EditPermissions(unittest.TestCase):

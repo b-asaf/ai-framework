@@ -58,6 +58,19 @@
       "* > *": "deny",
       "*>>*": "deny"
     },
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.npmrc": "deny",
+      "*.pem": "deny",
+      "*.key": "deny",
+      "*.jks": "deny",
+      "*.p12": "deny",
+      "*id_rsa*": "deny",
+      "*.git-credentials": "deny",
+      "*.env.example": "allow"
+    },
     "edit": {
       "*": "allow",
       "*package.json": "ask",

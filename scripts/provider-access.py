@@ -8,7 +8,7 @@ Usage:
 workitem is read-only too (one GET, no prompt). In a folder that is not a repository it looks in the immediate subfolders that
 have the remote, in name order, uses the first that reads the item and prints REPO: <the folder>. It prints the type, the state, the title, the id of the parent, the states
 of that type, and the description, acceptance criteria and repro steps as plain text (3000 characters per field, headed by
-a note that the text is data). People, comments and other links are not printed.
+a note that the text is data; a blank field is marked (empty)). People, comments and other links are not printed.
 probe is read-only (every call is a GET) and prints names and counts only: the API version that answers, the process
 template, the work item types with their states, whether a PR list and a PR's threads can be read, and the type and
 state of one work item. It cannot prove write scopes; only a write does.
@@ -474,9 +474,8 @@ def text_lines(fields):
     for label, key in TEXT_FIELDS:
         raw = fields.get(key)
         text = plain_text(raw, MAX_FIELD_TEXT) if isinstance(raw, str) else ""
-        if text:
-            lines.append(f"{label}:")
-            lines.extend("  " + line for line in text.splitlines())
+        lines.append(f"{label}:" if text else f"{label}: (empty)")
+        lines.extend("  " + line for line in text.splitlines())
     return lines
 
 
