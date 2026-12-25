@@ -245,7 +245,7 @@ Run the script from the framework scripts folder, the same way as the other scri
 When the working folder is not a repository but its subfolders are:
 1. **Pick the repos before any branch.** From the spec and the code, name each repo the task changes and why, in one line each. Ask the developer only if more than one choice is plausible. If the design later adds a repo, say so.
 2. **Run every command of these steps inside a repo,** by setting the bash tool's `workdir` to its folder. Never use `cd` or `git -C`. This covers the branch check, the graph update, the branch, the helper scripts, the commit and the push.
-3. **Tell every agent you route to** (implementation, review, test and gate) the repo folder, and to run its commands there with `workdir`.
+3. **Tell every agent you route to** (implementation, review, test and gate) the repo folder and the full path of its `project-overview/` folder, and to run its commands there with `workdir`.
 4. **One repo, one branch, one PR.** Each row of the PR breakdown names its repo.
 
 ## On every task

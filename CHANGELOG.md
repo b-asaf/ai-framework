@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **The project overview is found in workspace folders (DEC-045).** Agents read each picked repo's `stack.md` by its full path.
 - **OpenCode uses Git Bash on Windows (DEC-044).** With PowerShell, commands containing a bare `--` ran without a permission check. **After pulling:** run `python setup.py`, then restart OpenCode.
 
 ---
