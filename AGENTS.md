@@ -20,6 +20,11 @@ written with forward slashes and made only of letters, digits, spaces and `. _ -
 `..` segment; if it is not, stop and tell the developer. Below, `<generated folder>` means
 this folder.
 
+In a workspace folder (not a repository, but its subfolders are), run this check for each repo the
+task changes, as soon as it is picked: "repository root" and `<generated folder>` mean that repo's.
+Open `stack.md` with the read tool by its full path. Do not look for it with glob, grep or a folder
+list: they can skip hidden or ignored folders.
+
 Read the **current project's own** `<generated folder>/project-overview/stack.md` (not the shared
 `skills/project-overview/` template — that stays generic across every project; see
 `decisions/DEC-003`). Wherever an agent or skill file names a `project-overview/...` file of the

@@ -15,7 +15,8 @@ class SetOpencodeShell(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "opencode.jsonc"
         for name, value in (("IS_WIN", True), ("OPENCODE_DIR", Path(folder.name)),
-                            ("find_git_bash", lambda: BASH), ("_need_action", mock.Mock())):
+                            ("find_git_bash", lambda: BASH), ("_need_action", mock.Mock()),
+                            ("bold", mock.Mock()), ("ok", mock.Mock()), ("warn", mock.Mock())):
             patcher = mock.patch.object(setup, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
