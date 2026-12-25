@@ -142,13 +142,13 @@ class ReadingAWorkItem(ItemCase):
         self.assertTrue(body[0].endswith("[truncated]"))
         self.assertLessEqual(len(body[0]), 2 + pa.MAX_FIELD_TEXT + len(" [truncated]"))
 
-    def test_missing_fields_are_left_out(self):
+    def test_missing_fields_are_marked_empty(self):
         item = copy.deepcopy(ITEM)
         del item["fields"]["Microsoft.VSTS.Common.AcceptanceCriteria"]
         item["relations"] = []
         item["fields"]["Microsoft.VSTS.TCM.ReproSteps"] = "<p>Open the page</p>"
         _, lines, _ = self.read(with_item(item))
-        self.assertNotIn("ACCEPTANCE_CRITERIA:", lines)
+        self.assertIn("ACCEPTANCE_CRITERIA: (empty)", lines)
         self.assertIn("PARENT: none", lines)
         self.assertIn("REPRO_STEPS:", lines)
 

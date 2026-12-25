@@ -165,6 +165,9 @@ the `read`, `glob`, `grep`, `write` and `edit` tools, not with shell commands (`
 need no shell permission. If a shell command is unavoidable, the read-only ones (`Get-ChildItem`,
 `Test-Path`, `Get-Content`, `Select-String`) and `New-Item -ItemType Directory` are pre-approved; any other
 shell command that changes files is not, and stops the session with a prompt.
+
+**Never read, print or store the contents of a secret file** (`.env`, keys, tokens, credential files),
+by any tool or command.
 </rule>
 
 <rule id="2" name="branch-before-write">
