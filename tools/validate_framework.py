@@ -197,99 +197,19 @@ def discover_agents(agents_dir: Path) -> list[Agent]:
     return [load_agent(path) for path in paths]
 
 
-def _split_markdown_row(line: str) -> list[str]:
-    cells = line.strip().strip("|").split("|")
-    return [strip_quotes(c.strip().strip("`")) for c in cells]
-
-
-def _is_separator_row(cells: list[str]) -> bool:
-    """A markdown table's header-divider row, e.g. `| --- | :--: |`."""
-    return all(re.fullmatch(r":?-+:?", c) for c in cells if c)
-
-
-def _find_column(headers: list[str], *candidates: str) -> int | None:
-    """Index of the first header cell containing any candidate substring."""
-    lowered = [h.lower() for h in headers]
-    for candidate in candidates:
-        for i, header in enumerate(lowered):
-            if candidate in header:
-                return i
-    return None
-
-
-def _parse_markdown_tables(text: str) -> list[list[list[str]]]:
-    """Split a markdown document into tables, each a list of row-cell-lists."""
-    tables: list[list[list[str]]] = []
-    current: list[list[str]] = []
-    for line in text.splitlines():
-        if line.strip().startswith("|"):
-            current.append(_split_markdown_row(line))
-        elif current:
-            tables.append(current)
-            current = []
-    if current:
-        tables.append(current)
-    return tables
-
-
-def load_model_catalog_from_markdown(catalog_path: Path) -> dict[str, str]:
-    """Return model id -> family, read from a markdown table.
-
-    Scans every table in the file for one whose header row has both a
-    "model" column and a "family"/"provider" column, and uses the first
-    such table found. If no table matches, raises with the headers it did
-    see, since guessing wrong here would silently validate against an
-    empty or bogus catalog.
-    """
-    text = catalog_path.read_text(encoding="utf-8-sig")
-    tables = _parse_markdown_tables(text)
-
-    seen_headers: list[list[str]] = []
-    for table in tables:
-        if len(table) < 2:
-            continue
-        header, *rows = table
-        if rows and _is_separator_row(rows[0]):
-            rows = rows[1:]
-
-        model_col = _find_column(header, "model")
-        family_col = _find_column(header, "family", "provider")
-        if model_col is None or family_col is None:
-            seen_headers.append(header)
-            continue
-
-        catalog: dict[str, str] = {}
-        for row in rows:
-            if len(row) <= max(model_col, family_col) or _is_separator_row(row):
-                continue
-            model_id = row[model_col]
-            family = row[family_col] or model_id.split("/")[0]
-            if model_id:
-                catalog[model_id] = family
-        if catalog:
-            return catalog
-
-    raise ValueError(
-        f"no table in {catalog_path} had both a 'model' column and a "
-        f"'family'/'provider' column. Headers found: {seen_headers or 'none'}"
-    )
-
-
 def load_model_catalog(catalog_path: Path) -> dict[str, str]:
-    """Return model id -> family, from a JSON file or a markdown table."""
-    if catalog_path.suffix == ".md":
-        return load_model_catalog_from_markdown(catalog_path)
-
+    """Return model id -> family from policy.json ("models") or a flat JSON mapping."""
     data = json.loads(catalog_path.read_text(encoding="utf-8-sig"))
-    catalog: dict[str, str] = {}
-    for model_id, entry in data.items():
-        if isinstance(entry, str):
-            catalog[model_id] = entry
-        elif isinstance(entry, dict) and "family" in entry:
-            catalog[model_id] = entry["family"]
-        else:
-            catalog[model_id] = model_id.split("/")[0]
-    return catalog
+    models = data.get("models", data)
+    return {model_id: _family_of(model_id, entry) for model_id, entry in models.items()}
+
+
+def _family_of(model_id: str, entry: object) -> str:
+    if isinstance(entry, str):
+        return entry
+    if isinstance(entry, dict) and "family" in entry:
+        return entry["family"]
+    return model_id.split("/")[0]
 
 
 def validate_model_exists(agent: Agent, catalog: dict[str, str]) -> list[Issue]:
@@ -345,15 +265,22 @@ def _forward_delegated_names_in_text(text: str) -> set[str]:
     "Route to `@name`" call site elsewhere, so this hasn't caused a false
     negative yet — but it's a real, undetected limitation.
     """
-    names: set[str] = set()
+    return _same_line_routed_names(text) | _bulleted_routed_names(text)
 
+
+def _same_line_routed_names(text: str) -> set[str]:
+    names: set[str] = set()
     for match in re.finditer(r"@([a-zA-Z][a-zA-Z0-9_-]*)", text):
         name = match.group(1)
         line_start = text.rfind("\n", 0, match.start()) + 1
         preceding_on_line = text[line_start : match.start()]
         if FORWARD_DELEGATION_HEADER_PATTERN.search(preceding_on_line) and "back" not in preceding_on_line.lower():
             names.add(name)
+    return names
 
+
+def _bulleted_routed_names(text: str) -> set[str]:
+    names: set[str] = set()
     lines_since_route_header: int | None = None
     for line in text.splitlines():
         if not line.strip():
@@ -889,7 +816,7 @@ def main() -> int:
     catalog_path = (
         Path(sys.argv[2])
         if len(sys.argv) > 2
-        else repo_root / "docs" / "decisions" / "MODEL-ASSIGNMENT-MATRIX.md"
+        else repo_root / "execution" / "policy.json"
     )
     dec_dir = repo_root / "docs" / "decisions"
 

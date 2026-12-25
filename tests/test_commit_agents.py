@@ -10,7 +10,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import validate_framework  # noqa: E402
 from validate_framework import Agent  # noqa: E402
 
-CATALOG = "docs/decisions/MODEL-ASSIGNMENT-MATRIX.md"
+CATALOG = "execution/policy.json"
 
 
 def make_agent(name, bash):

@@ -17,8 +17,7 @@ from lib.policy import (  # noqa: E402
     load_policy,
 )
 
-CATALOG = "docs/decisions/MODEL-ASSIGNMENT-MATRIX.md"
-MATRIX = REPO / CATALOG
+CATALOG = "execution/policy.json"
 POLICY = REPO / "execution" / "policy.json"
 
 
@@ -173,33 +172,6 @@ class ValidatorFixtures(unittest.TestCase):
     def test_fixture_without_policy_reports_it(self):
         result = self.run_validator("read-only-ok")
         self.assertIn("[policy] (policy)", result.stdout + result.stderr)
-
-
-class RealPolicy(unittest.TestCase):
-    """Until step 4.3 generates the matrix, the matrix and the policy must agree."""
-
-    def test_models_and_families_match_the_matrix(self):
-        policy = load_policy(POLICY)
-        catalog = validate_framework.load_model_catalog_from_markdown(MATRIX)
-        self.assertEqual(set(policy["models"]), set(catalog))
-        for model_id, entry in policy["models"].items():
-            self.assertEqual(entry["family"].lower(), catalog[model_id].lower(), model_id)
-
-    def test_independence_edges_match_the_matrix(self):
-        policy = load_policy(POLICY)
-        from_policy = {(e["producer"], e["validator"]) for e in policy["constraints"]["independence"]}
-        from_matrix = set()
-        for table in validate_framework._parse_markdown_tables(MATRIX.read_text(encoding="utf-8-sig")):
-            header, *rows = table
-            cols = [validate_framework._find_column(header, name) for name in ("producer", "validator", "required")]
-            if None in cols:
-                continue
-            for row in rows:
-                if validate_framework._is_separator_row(row) or len(row) <= max(cols):
-                    continue
-                if row[cols[2]].strip().upper() == "YES":
-                    from_matrix.add((row[cols[0]], row[cols[1]]))
-        self.assertEqual(from_policy, from_matrix)
 
 
 if __name__ == "__main__":

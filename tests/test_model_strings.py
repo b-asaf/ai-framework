@@ -10,7 +10,7 @@ sys.path.insert(0, str(REPO / "tools"))
 
 from lib.model_strings import find_model_ids, scan_folders  # noqa: E402
 
-CATALOG = "docs/decisions/MODEL-ASSIGNMENT-MATRIX.md"
+CATALOG = "execution/policy.json"
 
 
 class FindModelIds(unittest.TestCase):

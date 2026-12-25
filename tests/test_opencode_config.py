@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO / "tests"))
 from lib.opencode_config import ConfigError, catch_all_problems, load_config  # noqa: E402
 from test_shell_permissions import decide  # noqa: E402
 
-CATALOG = "docs/decisions/MODEL-ASSIGNMENT-MATRIX.md"
+CATALOG = "execution/policy.json"
 
 # Rules that the real opencode.json must keep. The last matching rule wins, so each
 # deny has to come after the allow it narrows (for example git branch -D after git branch *).
