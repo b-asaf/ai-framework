@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-CATALOG = "docs/decisions/MODEL-ASSIGNMENT-MATRIX.md"
+CATALOG = "execution/policy.json"
 
 
 def run(script, *args):

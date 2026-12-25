@@ -9,7 +9,7 @@ sys.path.insert(0, str(REPO / "tools"))
 
 from lib.frontmatter import lint_frontmatter  # noqa: E402
 
-CATALOG = "docs/decisions/MODEL-ASSIGNMENT-MATRIX.md"
+CATALOG = "execution/policy.json"
 
 BAD = r'''permission:
   external_directory:

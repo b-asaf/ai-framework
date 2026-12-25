@@ -1,6 +1,6 @@
 # DEC-011 — Model Catalog Drift Fix (claude-sonnet-4.6 → claude-sonnet-5)
 
-**Status:** Accepted
+**Status:** superseded by DEC-016 (the matrix was removed by DEC-048)
 **Date:** 2026-09-01
 
 ## Context
