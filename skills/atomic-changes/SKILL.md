@@ -154,6 +154,7 @@ This is intentionally conservative. The hook does **not** attempt to determine w
 
 - `diffBaseBranch`: deterministic diff comparison base
 - `maxDiffLines`: meaningful changed-line backstop threshold
+- `reviewCycles`: fix cycles on one finding before the orchestrator stops and asks (default 2)
 
 If `maxDiffLines` is absent, the default is `400`.
 

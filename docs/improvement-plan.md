@@ -212,7 +212,7 @@ Items 2 and 6 come before item 1 because the gatekeeper's work moves into them.
 | # | Item | DEC | Branch | PR | Status |
 |---|---|---|---|---|---|
 | 1 | Remove the gatekeeper hop | | | | not started |
-| 2 | Finding IDs and a retry cap | | | | not started |
+| 2 | Finding IDs and a retry cap | DEC-047 | `feat/finding-ids-and-retry-cap` | | cap built in the orchestrator; schema and agent fields (parts a and c) with step 3B.2 and one `tests/bench` re-run |
 | 3 | Diff-scoped static analysis | | | | not started |
 | 4 | Lane procedures out of `orchestrator.md` | | | | not started |
 | 5 | Conditional `plan-reviewer` | | | | not started |
@@ -246,13 +246,15 @@ Run these in the repository (Git Bash). Each one fixes an assumption this plan m
 
 ## 8. Resume here (handoff)
 
-**State on 2026-12-18.** The transition plan is mid-flight (Phase 4 soak and Phase 5 open; confirm in the plan). The 4.5 verdict is not recorded as far as known (check). The framework is v1.9.0 and the latest decision is DEC-034. This plan, DEC-036 and decision #26 were added in one docs-only PR.
+**State on 2026-12-25.** 2.0.0 is tagged with the verdict "keep". The developer decided that wave 1 does not wait for steps 3B.2, 4.3 and 4.7, and that open steps are merged where they can be.
 
-**Next action, in order**
-1. During the soak: do the section 6 checks, write the DEC batch for items 1-12 as `proposed` (numbers assigned at merge), and build the unwired pilots with `/task` and tests: `scripts/gate-check.py` and the diff-scoped analysis.
-2. After the 4.5 verdict, 3B.2, 4.3, 4.7 and 4.6 (2.0.0): start wave 1 with item 2.
-3. Update the section 5 tracker in every PR.
+**Order, one PR each unless the size gate needs a split**
+1. Item 2, the retry cap (DEC-047).
+2. Step 4.3 with the `validate_framework.py` part of 5.3b.
+3. Steps 5.1 and 4.7: the inventory, reviewed by the developer.
+4. Steps 5.3 and the `setup.py` part of 5.3b.
+5. Steps 5.2, 5.2b, 5.4 and 5.5.
+6. Step 3B.2 with item 2's schema and agent fields (needs live model runs and one `tests/bench` re-run).
+7. Items 3, 6, 12, 8 and 7.
 
-**Prompt for a new session**
-
-> Read `docs/improvement-plan.md` and the "Working method" of `docs/transition-plan.md`. I am working in the worktree `../ai-framework-new`. Status of step 4.5: <fill in>. Do item <n> of the plan, PR <a|b|c>: read the files it names, show me the edits to live files before applying them, keep the PR under 400 changed lines, update the wording-guard tests in the same PR, and run the green checks of section 1. Do not touch files outside the item.
+Steps 3C and 4.8 stay deferred or optional. Each item gets its DEC in its own PR.
