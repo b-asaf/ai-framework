@@ -376,6 +376,8 @@ by name, in one place, so nothing manual gets lost in the automatic tables.
 
 Use `/task` for anything that needs a spec or touches dependencies.
 
+**Retry cap:** when one review, test or gate finding is still open after `reviewCycles` fixes (in `.ai-framework.json`, default 2), the orchestrator stops and asks you.
+
 **Running `/oversize` - approving a branch that is over the line limit:**
 
 A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change the number there if 400 is wrong for a project), and the pre-push gate blocks a bigger one. When you decide that one branch is justified, type `/oversize <reason>`. Only you declare it: no agent offers it or writes the approval for you.

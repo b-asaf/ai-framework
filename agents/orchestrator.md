@@ -317,6 +317,8 @@ Route to `@code-reviewer` (lints, scans, then reviews in one pass). If issues fo
 ### Step 7 — Test
 Route to `@qa`. If failures found, route back to the relevant implementation agent to fix, then repeat from Step 6.
 
+**Retry cap (Steps 6, 7 and 9).** Give each blocking finding an ID (`F-001`, `F-002`) and never renumber. A review, test or gate agent starts with no memory: on every re-route, give it the earlier findings with their IDs and ask which are still open. A cycle is one fix followed by a re-check. When the same finding is still open after `reviewCycles` cycles (`.ai-framework.json` at the repository root, default 2), stop: show the developer the finding, what was tried and the choices, and wait. New wording does not make it a new finding.
+
 ### Step 8 — Final task summary
 Before routing to `@gatekeeper`, produce a final task summary. See `agent-guidelines` [ref: checkpoint-format]. This is the contractual record the gatekeeper validates against.
 

@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **The fix loop has a cap (DEC-047).** After `reviewCycles` fixes (default 2) of the same finding, the orchestrator stops and asks.
 - **Agents cannot open secret files with the read tool (DEC-046).** Search and shell commands can still show them.
 - **A blank work item field is printed as `(empty)`.**
 - **The project overview is found in workspace folders (DEC-045).** Agents read each picked repo's `stack.md` by its full path.
