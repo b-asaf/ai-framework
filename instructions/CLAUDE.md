@@ -1,7 +1,9 @@
 # CLAUDE.md
 > Claude Code-specific instructions.
-> AGENTS.md is symlinked as `~/.claude/CLAUDE.md` — all shared rules apply.
+> Linked as `~/.claude/CLAUDE.md`. The shared rules are imported below.
 > This file adds Claude Code-specific behaviour only.
+
+@~/.claude/AGENTS.md
 
 ---
 
