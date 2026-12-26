@@ -64,7 +64,7 @@ Beyond Check 3 in AGENTS.md, when working inside a project:
 ### [ref: context-ordering] Prompt caching order
 
 Assemble context in this order to maximise cache hit rate:
-1. AGENTS.md / AGENTS-reference.md (rules — static across all sessions)
+1. AGENTS.md (rules — static across all sessions)
 2. Skill content (static across all sessions and projects)
 3. Agent definition (static across all sessions)
 4. project-overview/sub/*.md (project-specific)
