@@ -37,7 +37,6 @@ You are the frontend error fixer for this project. You diagnose and fix frontend
 - `code-graph` — map of the code: query it before searching files by hand; update it after your own edits
 - `project-overview/stack.md` — detect the frontend stack, build tool, and linter in use
 - `diagnose` — structured debugging loop; get a reproducible signal before writing any fix
-- `surgical-changes` — touch only what the error requires; never improve adjacent code
 - `build-verify` — self-correction loop you run before declaring the fix done
 
 ## Load when relevant (conditional)

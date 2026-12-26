@@ -2,9 +2,6 @@
 > Single source of truth for AI behavior rules.
 > Symlinked into every tool's global config location by `setup.py`.
 > Every rule below applies to every agent, every session, without exception.
->
-> Agent roles, task flow, and skill routing table are in `instructions/AGENTS-reference.md`.
-> The orchestrator loads that file when making routing decisions.
 
 ---
 

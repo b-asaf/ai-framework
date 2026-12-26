@@ -257,6 +257,6 @@ Run these in the repository (Git Bash). Each one fixes an assumption this plan m
 6. Step 3B.2 with item 2's schema and agent fields (needs live model runs and one `tests/bench` re-run).
 7. Items 3, 6, 12, 8 and 7.
 
-Item 11.1 (clean-code references) was done early, before step 5.4 (DEC-049).
+Item 11.1 (clean-code references) was done early, before step 5.4 (DEC-049). Items 11.4 and 11.5 followed (DEC-050).
 
 Steps 3C and 4.8 stay deferred or optional. Each item gets its DEC in its own PR.

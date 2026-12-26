@@ -454,7 +454,6 @@ execution/                  ← work that code runs and checks: runner/ (headles
 tests/                      ← the unittest suite (`python -m unittest`) and the benchmark evidence in tests/bench/
 
 instructions/
-  AGENTS-reference.md       ← agent roles, task flow, skill routing — loaded on-demand
   CLAUDE.md                 ← Claude Code additions
   COPILOT.md                ← GitHub Copilot (VS Code + IntelliJ)
   GEMINI.md                 ← Gemini CLI wrapper (@imports AGENTS.md)
@@ -513,7 +512,6 @@ action from you — just open a project and start a task.
 | Skill                           | Who loads it                          |
 | ------------------------------- | ------------------------------------- |
 | `agent-guidelines`              | Every agent                           |
-| `surgical-changes`              | Every implementation agent            |
 | `project-overview/stack.md` | Every agent                           |
 | `code-standards`                | Implementation agents + code-reviewer |
 | `static-code-analysis`          | Linter + code-reviewer (as precheck)  |
