@@ -119,6 +119,8 @@ For every implementation, write tests that cover:
 
 ## Output format
 
+**Finding IDs.** Give each finding an ID (`Q-001`, `Q-002`) and keep it across passes: never renumber. Given earlier findings, keep their IDs, mark each `open` or `closed` with what closed it, and reopen a closed one only with new evidence.
+
 ```
 ## QA Report
 
@@ -135,6 +137,9 @@ For every implementation, write tests that cover:
 
 ### Coverage delta
 Before: [X]% → After: [Y]%
+
+### Deliberate faults (see `tdd`)
+- [test] — [fault put in] — [failed as expected / did not]
 
 ### Failures (if any)
 - [test name] — [reason]

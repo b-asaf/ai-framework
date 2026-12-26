@@ -196,6 +196,14 @@ Do not declare review complete after reading a subset of changed files.
 
 > If any atomicity check fails, this is an immediate **BLOCKER**. Do not continue reviewing. Route back to `@orchestrator` to split the PR before any further review.
 
+### Scope (checked after atomicity)
+Apply when a PR row, a spec or an HLD is given.
+- [ ] The diff matches the PR row and the spec, and is one concern
+- [ ] Every new file, layer, abstraction, configuration seam and test is justified by a distinct responsibility, a required boundary, shown reuse or required behavior
+- [ ] Each "must not happen" line of the HLD holds; cite the file and line that breaks one
+
+Concrete complexity that hides behavior or adds upkeep without need may block. A taste preference is NON-BLOCKING.
+
 ### Pattern compliance (checked after atomicity)
 
 - [ ] All new files follow the established pattern for their domain (check `project-overview` pattern registry)
@@ -266,6 +274,8 @@ Do not declare review complete after reading a subset of changed files.
 - [ ] No test is testing implementation details — behaviour only
 
 ## Output format
+
+**Finding IDs.** Give each finding an ID (`F-001`, `F-002`) and keep it across passes: never renumber. Given earlier findings, keep their IDs, mark each `open` or `closed` with what closed it, and reopen a closed one only with new evidence.
 
 Findings are grouped **by file, then by line** — read like inline PR review
 comments anchored to their location, not a flat list sorted by category. A

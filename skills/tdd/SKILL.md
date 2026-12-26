@@ -43,6 +43,10 @@ Never skip the RED phase. A test that passes before you write production code is
 
 ---
 
+## Deliberate fault
+
+For behavior where a wrong result matters (money, permissions, data loss, a fixed bug), check that the test can fail: break the code on purpose, run the test, see it fail, restore the code and run it again. One or two tests per PR are enough. A bug fix starts with a test that fails on the unfixed code.
+
 ## Completion criterion
 
 Each TDD cycle is complete when:

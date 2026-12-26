@@ -54,6 +54,8 @@ built, reviewed, and maintained when it never needed to exist.
 
 ## For requirements (product-manager)
 
+With a work item or ticket, first show a brief (problem, explicit, undecided) and have it confirmed. The grill then covers only the undecided list, which holds at least one item. The necessity check still runs.
+
 Cover: what problem, who is affected, what does done look like, what is out of scope, what are the edge cases, what is the acceptance test.
 
 ## For design (architect)

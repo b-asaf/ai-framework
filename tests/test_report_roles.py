@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO))
 
 from execution.runner import contract, report  # noqa: E402
 
-REVIEWER_MESSAGE_SHA256 = "c6c98c34b5e5b3074cd3e2cf11fb95a0fbc24dc99f58771bedda10a80842b3ab"
+REVIEWER_MESSAGE_SHA256 = "b4a619afe5c8879f8e6bf09e1278a97ba2e59aede0ae02a4ad5f15ccb9552134"
 REVIEW = {"verdict": "APPROVED", "summary": "Fine.", "findings": []}
 ENTRY = {"file": "src/sum.test.mjs", "count": 3, "covers": "empty list, one item, many items"}
 

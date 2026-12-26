@@ -211,18 +211,18 @@ Items 2 and 6 come before item 1 because the gatekeeper's work moves into them.
 
 | # | Item | DEC | Branch | PR | Status |
 |---|---|---|---|---|---|
-| 1 | Remove the gatekeeper hop | | | | not started |
-| 2 | Finding IDs and a retry cap | DEC-047 | `feat/finding-ids-and-retry-cap` | | cap built in the orchestrator; schema and agent fields (parts a and c) with step 3B.2 and one `tests/bench` re-run |
+| 1 | Remove the gatekeeper hop | | | | dropped: the soak kept the gatekeeper (one real catch, one miss), DEC-052 |
+| 2 | Finding IDs and a retry cap | DEC-052 | | | done except making `id` and `status` required, after real runs |
 | 3 | Diff-scoped static analysis | | | | not started |
 | 4 | Lane procedures out of `orchestrator.md` | | | | not started |
-| 5 | Conditional `plan-reviewer` | | | | not started |
-| 6 | Reviewer scope pass | | | | not started |
+| 5 | Conditional `plan-reviewer` |  | | | deferred with step 3B.2 (DEC-051) |
+| 6 | Reviewer scope pass | DEC-052 | | | built; seeded over-engineered diff not yet tried |
 | 7 | Java/Spring pack and naming rules | | | | not started |
-| 8 | Intake brief | | | | not started |
+| 8 | Intake brief | DEC-052 | | | built |
 | 9 | Fold `refactor-planner` | | | | not started |
 | 10 | One session per PR | | | | not started |
-| 11 | Skill surface and docs consolidation | | | | not started |
-| 12 | Deliberate-fault check | | | | not started |
+| 11 | Skill surface and docs consolidation |  | | | done as far as wanted (DEC-049, DEC-050) |
+| 12 | Deliberate-fault check | DEC-052 | | | built |
 | 13 | Gemini family (optional extension) | | | | not started |
 
 ## 6. Read-only checks before the first DEC
@@ -248,10 +248,9 @@ Run these in the repository (Git Bash). Each one fixes an assumption this plan m
 
 **State on 2026-12-26.** 2.0.0 is tagged with the verdict "keep". The transition plan is finished and archived; step 3B.2 is deferred (DEC-051). Item 11 steps 1, 4, 5 and 6 are done; steps 2 and 3 were skipped by the developer's choice.
 
-**Order:** items 3, 6, 12, 8 and 7, then item 2's schema and agent fields (with a `tests/bench` re-run). Each item gets its DEC in its own PR.
+**Order (DEC-052), one PR each:** (1) items 6, 8, 12 and the rest of 2; (2) item 3; (3) items 4, 9 and 10; (4) item 7, which needs Moshe's `skills/backend-dev-guidelines/` and `instructions/SHARED.md`. Re-run the reviewer benchmark after PR 1.
 
 **Left over from the transition plan, none of it blocking**
 - A fresh-clone install that follows only the README (5.4).
 - Check the `tools/usage.py` table against a known run (5.5).
 - Claude Code, Codex and Gemini entry points are untested: none is installed (4.7).
-- The `code-reviewer` benchmark after DEC-049.

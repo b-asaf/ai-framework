@@ -47,6 +47,8 @@ Surface the first rung that holds to the developer and wait for their response.
 Only proceed to the requirements grill after the developer confirms the feature
 should be built and cannot be satisfied by something that already exists.
 
+**Given a work item or a ticket, write the intake brief first** and wait for the developer to confirm it: the problem, what is explicit, what is undecided (at least one item). Then grill only the undecided list.
+
 **Step 1 — Requirements grill**
 
 Load `grill-me` and apply the requirements grill.
