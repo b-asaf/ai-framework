@@ -1,6 +1,6 @@
 # ai-framework improvement plan (follow-on to the transition plan)
 
-Status: proposed 2026-12-18 (decision #26, DEC-036). It starts after step 4.5 of `docs/transition-plan.md` records its verdict in DEC-015 and step 4.6 tags 2.0.0.
+Status: proposed 2026-12-18 (decision #26, DEC-036). It starts after step 4.5 of `docs/archive/transition-plan.md` records its verdict in DEC-015 and step 4.6 tags 2.0.0.
 
 Source: a read of ai-framework v1.9.0 against four repositories: `td-agentcraft-kit` (agentcraft), `software-factory-workshop-solutions` (workshop), `super-simple-software-factory` (SSSF) and `moshe-ai-developer-toolkit` (Moshe). Ideas that repeat a step of the transition plan were moved into that step (section 2). Only what remains is here.
 
@@ -181,7 +181,7 @@ Evidence behind the ranking: Moshe's workshop (7 spikes on Spring apps) found fu
 3. Make `repo-topology`, `localization` and `git-hooks` references of `first-run-analysis`, with a path pointer for later tasks.
 4. Delete `skills/surgical-changes` after `git grep` confirms that only `agents/frontend-error-fixer.md` loads it (Rule 10 already states it).
 5. Delete `instructions/AGENTS-reference.md` (the README and `orchestrator.md` carry its content).
-6. With steps 5.1 and 5.2: archive `docs/transition-plan.md`, `inventory.md`, `parity-draft.md`, `pilot-runbook.md`, `session-summary.md` and `framework-audit-2026-11.md` to `docs/archive/`; keep `docs/decisions/`. `tests/test_release_gate_text.py` and `tests/test_quick_lane_wording.py` read `docs/transition-plan.md`, so change them in the same PR. This plan is archived last.
+6. With steps 5.1 and 5.2: archive `docs/archive/transition-plan.md`, `inventory.md`, `parity-draft.md`, `pilot-runbook.md`, `session-summary.md` and `framework-audit-2026-11.md` to `docs/archive/`; keep `docs/decisions/`. `tests/test_release_gate_text.py` and `tests/test_quick_lane_wording.py` read `docs/archive/transition-plan.md`, so change them in the same PR. This plan is archived last.
 7. Write the README once (step 5.4) after waves 2 and 3, against the final agent and skill lists.
 
 Result: about 43 skills become about 28. Together with items 1 and 9, 15 agents become 13.
@@ -234,7 +234,7 @@ Run these in the repository (Git Bash). Each one fixes an assumption this plan m
 3. Read `agents/code-reviewer.md` in full: its stages and size (items 1, 3, 6).
 4. From the soak run records (`execution/runner/runs/`) and your sessions: agent responses per PR against the Rule 14 limit of 8 (item 10).
 5. `git grep -n "surgical-changes" agents skills AGENTS.md README.md` shows the loaders (item 11).
-6. Read sections 2, 7, 8 and 9 of `docs/transition-plan.md` for constraints on any item before its DEC.
+6. Read sections 2, 7, 8 and 9 of `docs/archive/transition-plan.md` for constraints on any item before its DEC.
 7. Check the status of step 4.5 (how many soak PRs are done) and DEC-015.
 8. `lizard scripts/static-analysis.py` for the current complexity of `main` (item 3).
 
@@ -246,17 +246,12 @@ Run these in the repository (Git Bash). Each one fixes an assumption this plan m
 
 ## 8. Resume here (handoff)
 
-**State on 2026-12-25.** 2.0.0 is tagged with the verdict "keep". The developer decided that wave 1 does not wait for steps 3B.2, 4.3 and 4.7, and that open steps are merged where they can be.
+**State on 2026-12-26.** 2.0.0 is tagged with the verdict "keep". The transition plan is finished and archived; step 3B.2 is deferred (DEC-051). Item 11 steps 1, 4, 5 and 6 are done; steps 2 and 3 were skipped by the developer's choice.
 
-**Order, one PR each unless the size gate needs a split**
-1. Item 2, the retry cap (DEC-047).
-2. Step 4.3 with the `validate_framework.py` part of 5.3b.
-3. Steps 5.1 and 4.7: the inventory, reviewed by the developer.
-4. Steps 5.3 and the `setup.py` part of 5.3b.
-5. Steps 5.2, 5.2b, 5.4 and 5.5.
-6. Step 3B.2 with item 2's schema and agent fields (needs live model runs and one `tests/bench` re-run).
-7. Items 3, 6, 12, 8 and 7.
+**Order:** items 3, 6, 12, 8 and 7, then item 2's schema and agent fields (with a `tests/bench` re-run). Each item gets its DEC in its own PR.
 
-Item 11.1 (clean-code references) was done early, before step 5.4 (DEC-049). Items 11.4 and 11.5 followed (DEC-050).
-
-Steps 3C and 4.8 stay deferred or optional. Each item gets its DEC in its own PR.
+**Left over from the transition plan, none of it blocking**
+- A fresh-clone install that follows only the README (5.4).
+- Check the `tools/usage.py` table against a known run (5.5).
+- Claude Code, Codex and Gemini entry points are untested: none is installed (4.7).
+- The `code-reviewer` benchmark after DEC-049.

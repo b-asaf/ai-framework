@@ -324,7 +324,7 @@ Also check the acceptance criteria in section 7 at this gate.
 | Step | Do | Test |
 |---|---|---|
 | 3B.1 | `qa` agent through the same runner (QAReport schema in `execution/schemas/`, profile entry, no `model:` line) | passes the model-swap test across families. Status 2026-11: shown for Claude and GPT on two TypeScript cases (E18); Gemini is an optional extension (decision #27) and Java is not covered |
-| 3B.2 | S.4 kept `plan-reviewer` (DEC-028); done after the 4.5 soak, when real HLDs exist. `plan-reviewer` role (only if S.4 keeps it) | passes the model-swap test across families |
+| 3B.2 | Deferred 2026-12-26 (DEC-051). S.4 kept `plan-reviewer` (DEC-028); done after the 4.5 soak, when real HLDs exist. `plan-reviewer` role (only if S.4 keeps it) | passes the model-swap test across families |
 
 **Gate 3B.** Proceed to 3C only if every role that Phase S keeps (`qa`, and `plan-reviewer` if S.4 keeps it) passes the swap test and the Phase 2 results still hold.
 

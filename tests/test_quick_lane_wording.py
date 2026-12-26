@@ -51,7 +51,7 @@ class QuickLane(unittest.TestCase):
         self.assertIn("/quick", self.read("AGENTS.md"))
 
     def test_the_lane_has_one_name_in_the_live_text(self):
-        paths = [REPO / "AGENTS.md", REPO / "README.md", REPO / "docs" / "transition-plan.md"]
+        paths = [REPO / "AGENTS.md", REPO / "README.md", REPO / "docs" / "archive" / "transition-plan.md"]
         paths += files_in([(folder, ("*.md", "*.py")) for folder in ("agents", "commands", "scripts", "skills", "instructions")])
         for path in paths:
             with self.subTest(path=path.relative_to(REPO).as_posix()):
