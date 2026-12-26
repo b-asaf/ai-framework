@@ -178,5 +178,19 @@ class RunRecordSchema(unittest.TestCase):
         self.assertIn("unexpected 'extra'", " ".join(self.problems(record(extra=1))))
 
 
+class FindingTracking(unittest.TestCase):
+    def report(self, **extra):
+        finding = {"severity": "BLOCKING", "category": "X", "message": "m", **extra}
+        return {"verdict": "REQUEST CHANGES", "summary": "s", "findings": [finding]}
+
+    def test_id_status_and_closure_are_optional_and_accepted(self):
+        for extra in ({}, {"id": "F-001", "status": "closed", "closed_by": "a test"}):
+            with self.subTest(extra=extra):
+                self.assertEqual(contract.validate_contract(self.report(**extra), "review-report"), [])
+
+    def test_an_unknown_status_is_rejected(self):
+        self.assertTrue(contract.validate_contract(self.report(status="done"), "review-report"))
+
+
 if __name__ == "__main__":
     unittest.main()

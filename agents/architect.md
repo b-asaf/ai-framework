@@ -106,6 +106,7 @@ Rules applied:
 
 #### Risks & decisions
 - [trade-offs, constraints, open decisions]
+- [for each design decision, one line] Must not happen: [what would break it]
 ```
 
 ## If the task is too large

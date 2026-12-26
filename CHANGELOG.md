@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **Review scope check, intake brief, deliberate-fault check and finding IDs (DEC-052).**
 - **The benchmarks run again when the production model is experimental:** the evaluation records are copied into the benchmark folder.
 - **The transition plan is finished and archived; `plan-reviewer` in the headless runner is deferred (DEC-051).**
 - **The README replaces `workflow-guide.md` (step 5.4)**, and a test checks the names it lists.

@@ -37,6 +37,9 @@
         "additionalProperties": false,
         "required": ["message"],
         "properties": {
+          "id": {"type": "string", "minLength": 1, "description": "Stable for this change, for example Q-001."},
+          "status": {"type": "string", "enum": ["open", "closed"]},
+          "closed_by": {"type": "string", "minLength": 1},
           "file": {"type": "string", "minLength": 1},
           "message": {"type": "string", "minLength": 1}
         }
