@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **The 8 `clean-code-*` skills are reference files of `code-standards` (DEC-049).**
 - **`setup.py` has tests for linking and verifying, and no function above complexity 10 (steps 5.3, 5.3b).** Behavior is unchanged.
 - **Finished docs moved to `docs/archive/` (step 5.2), and the usage table is documented (step 5.5).**
 - **Claude Code, Codex and Gemini get the shared rules (step 4.7).** **After pulling:** run `python setup.py`.

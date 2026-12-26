@@ -1,8 +1,3 @@
----
-name: clean-code-naming
-description: Use when writing, modifying, refactoring, or reviewing code to enforce intention-revealing, unambiguous names for variables, functions, classes, interfaces, tests, and files. Load alongside code-standards on every implementation and review task.
----
-
 # Clean Code — Naming
 
 ## Rules

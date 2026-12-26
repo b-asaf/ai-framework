@@ -1,6 +1,6 @@
 ---
 name: code-standards
-description: Clean code and SOLID principles applied to every line of code in every agent. Load when implementing, reviewing, or proposing a design. This file is the entrypoint — it links to granular skill files for each dimension.
+description: Clean code and SOLID principles applied to every line of code in every agent. Load when implementing, reviewing, or proposing a design. This file is the entrypoint — it links to a reference file for each dimension.
 ---
 
 # Code Standards
@@ -8,20 +8,20 @@ description: Clean code and SOLID principles applied to every line of code in ev
 Apply all four principles to every file written. When principles conflict, resolve in this order:
 **correctness → simplicity (KISS) → present requirements (YAGNI) → future extensibility (SOLID)**
 
-## Granular skill files
+## Reference files
 
-Each dimension is defined in detail in its own skill file. Load the relevant ones based on the task:
+Each dimension is defined in detail in its own file. Read the relevant ones based on the task:
 
-| Skill | Load when |
+| File or skill | Load when |
 |---|---|
-| `clean-code-naming` | Writing or reviewing any identifier |
-| `clean-code-functions` | Writing or reviewing functions or methods |
-| `clean-code-comments` | Writing or reviewing code comments |
-| `clean-code-classes` | Writing or reviewing classes, interfaces, or modules |
-| `clean-code-solid` | Designing or reviewing structure at any scale |
-| `clean-code-error-handling` | Writing or reviewing error paths, null handling, exceptions |
-| `clean-code-tests` | Writing or reviewing test files |
-| `clean-code-security` | Writing or reviewing code that handles external input, auth, or persistence |
+| `references/naming.md` | Writing or reviewing any identifier |
+| `references/functions.md` | Writing or reviewing functions or methods |
+| `references/comments.md` | Writing or reviewing code comments |
+| `references/classes.md` | Writing or reviewing classes, interfaces, or modules |
+| `references/solid.md` | Designing or reviewing structure at any scale |
+| `references/error-handling.md` | Writing or reviewing error paths, null handling, exceptions |
+| `references/tests.md` | Writing or reviewing test files |
+| `references/security.md` | Writing or reviewing code that handles external input, auth, or persistence |
 | `readability-cognitive-load` | Every implementation and review task |
 | `static-code-analysis` | Before any code review begins (precheck gate) |
 
@@ -36,7 +36,7 @@ Each dimension is defined in detail in its own skill file. Load the relevant one
 
 ## SOLID — apply at design and review time
 
-For full definitions with write-time checklists and cite formats: read `clean-code-solid`.
+For full definitions with write-time checklists and cite formats: read `references/solid.md`.
 
 Key checks before writing:
 - Does each class have one reason to change? (SRP)

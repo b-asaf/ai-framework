@@ -1,8 +1,3 @@
----
-name: clean-code-security
-description: Use when reviewing or implementing code that handles external input, authentication, persistence, or external services — applies OWASP Top 10 checklist. All security findings are BLOCKING.
----
-
 ## Quick reference
 
 **All security findings are BLOCKING.**

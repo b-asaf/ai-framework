@@ -1,8 +1,3 @@
----
-name: clean-code-error-handling
-description: Use when writing, modifying, refactoring, or reviewing error paths, exceptions, null handling, and failure boundaries to keep error handling robust and readable.
----
-
 # Clean Code — Error Handling
 
 ## Rules

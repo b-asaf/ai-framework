@@ -539,8 +539,7 @@ action from you — just open a project and start a task.
 | `domain-model`               | Unfamiliar domain terminology encountered                                                                                                                                                |
 | `documentation`              | After changes that affect architecture or API                                                                                                                                            |
 | `git-hooks`                  | During first-run analysis                                                                                                                                                                |
-| `clean-code-*` skills        | Based on file types in the diff (code-reviewer loads selectively)                                                                                                                        |
-| `clean-code-security`        | Any code touching auth, input, persistence, or external APIs                                                                                                                             |
+| `code-standards` references  | code-reviewer reads the ones that match the files in the diff |
 | `platform-guard`             | Capacitor project + React-vs-native decision needed                                                                                                                                      |
 | `capacitor-bridge`           | Capacitor plugin or platform-specific code in diff                                                                                                                                       |
 | `readability-cognitive-load` | Any implementation or review task                                                                                                                                                        |

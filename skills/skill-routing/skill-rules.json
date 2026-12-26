@@ -44,7 +44,7 @@
       "skill": "code-standards",
       "priority": "high",
       "enforcement": "suggest",
-      "keywords": ["implement", "build", "create", "add", "develop"],
+      "keywords": ["auth", "authentication", "authorization", "password", "jwt", "security", "user input", "implement", "build", "create", "add", "develop"],
       "intentPatterns": ["(implement|build|create|add|develop) .+"]
     },
     {
@@ -81,13 +81,6 @@
       "enforcement": "suggest",
       "keywords": ["database", "db", "migration", "schema", "query", "repository", "entity", "table", "column"],
       "intentPatterns": ["(add|change|create) .*(table|column|migration|entity|schema|index)"]
-    },
-    {
-      "skill": "clean-code-security",
-      "priority": "critical",
-      "enforcement": "suggest",
-      "keywords": ["auth", "authentication", "authorization", "login", "token", "jwt", "password", "permission", "role", "security", "input", "user input", "form"],
-      "intentPatterns": ["(add|implement|change) .*(auth|login|permission|role|token|password|security)"]
     },
     {
       "skill": "localization",

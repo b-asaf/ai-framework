@@ -1,8 +1,3 @@
----
-name: clean-code-comments
-description: Use when writing, modifying, refactoring, or reviewing code comments to decide when a comment is justified and when naming or structure should replace it.
----
-
 # Clean Code — Comments
 
 ## Rules
