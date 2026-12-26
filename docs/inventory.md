@@ -70,3 +70,32 @@ To confirm: read the gate text in `AGENTS.md`, and check that the approval sente
 | Which hook enforces the main-branch and prefix rules? | `grep -n -i "not allowed" hooks/*` |
 | What do the pre-push checks need? | `grep -n "protectedBranches\|diffBaseBranch\|ai-framework.json" hooks/pre-push` |
 | Why do fresh repos contain `.bak` hooks? | Answered in F65: `remove_existing` in `add_git_template` renamed each template hook on every run; fixed in PR #80 |
+
+## Step 5.1 evidence inventory (2026-12-25)
+
+Method: `git grep` on file names, a reference count for skills, agents and commands, and a call count for `setup.py` functions. Verdicts apply only after the developer's review.
+
+### Docs outside `docs/decisions/`
+
+| File | Read by | Verdict |
+|---|---|---|
+| `docs/transition-plan.md` | two tests, README | keep until the plan is finished, then archive (improvement item 11.6) |
+| `docs/improvement-plan.md` | one test | keep; archived last |
+| `docs/session-summary.md` | handoff, several docs | archive with the transition plan |
+| `docs/inventory.md` | DEC-015, the plans | archive with the transition plan |
+| `docs/parity-draft.md` | improvement plan only | archive now |
+| `docs/pilot-runbook.md` | the plans | archive now |
+| `docs/framework-audit-2026-11.md` | DEC-024, CHANGELOG, improvement plan | archive now |
+| `workflow-guide.md` | README, two tests | move what the README lacks into it (5.4), then delete |
+
+### Instructions, scripts and setup
+
+- `instructions/`: the files are linked by `setup.py`, so keep them. `AGENTS-reference.md` goes with improvement item 11.5. `codex-AGENTS.md` is deleted: Codex does not expand `@` imports.
+- `setup.py`: every function is called. Many have no test by name, mostly the link, hook-check and verify functions. Step 5.3 tests them before any refactor.
+- `monitoring/` no longer exists, so that part of 5.2b is done.
+- Usage table (decision #6): `tools/usage.py` prints it from run records. 5.5 only has to document it.
+
+### README
+
+Keep the install, update and verification sections. Rewrite "Repo structure" and the agent and skill lists in 5.4, after the skill merges of improvement item 11.
+

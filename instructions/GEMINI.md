@@ -2,7 +2,7 @@
 > Gemini CLI global instructions file (`~/.gemini/GEMINI.md`).
 > Imports shared rules, then adds Gemini-specific behaviour.
 
-@../AGENTS.md
+@./AGENTS.md
 
 ---
 

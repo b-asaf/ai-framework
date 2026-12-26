@@ -102,10 +102,11 @@ def build_links(det):
             (CLAUDE_DIR / "scripts",                 SCRIPTS,                     "dir"),
         ]
     if det["codex"]:
-        links += [(CODEX_DIR / "AGENTS.md", INSTRUCTIONS / "codex-AGENTS.md", "file")]
+        links += [(CODEX_DIR / "AGENTS.md", REPO / "AGENTS.md", "file")]
     if det["gemini"]:
         links += [
             (GEMINI_DIR / "GEMINI.md", INSTRUCTIONS / "GEMINI.md", "file"),
+            (GEMINI_DIR / "AGENTS.md", REPO / "AGENTS.md",           "file"),
             (GEMINI_DIR / "skills",    SKILLS,                      "dir"),
         ]
     if det["copilot_intellij"] and IS_WIN and COPILOT_INTELLIJ:

@@ -59,7 +59,7 @@ VS Code, or any other supported tool automatically picks up the framework.
   symlinked into the Copilot global config folder. Windows only.
 - **Gemini CLI** — `GEMINI.md` (which `@imports AGENTS.md`) + `skills/` →
   `~/.gemini/`. Gemini's native skill discovery picks them up automatically.
-- **Codex CLI** — `codex-AGENTS.md` (which `@imports AGENTS.md` + `skills:` block)
+- **Codex CLI** — `AGENTS.md` itself + `skills/`
   → `~/.codex/`.
 
 **Which tool runs on a given session:**
@@ -453,7 +453,6 @@ instructions/
   COPILOT.md                ← GitHub Copilot (VS Code + IntelliJ)
   GEMINI.md                 ← Gemini CLI wrapper (@imports AGENTS.md)
   GIT_COMMIT.md             ← commit message guidelines
-  codex-AGENTS.md           ← Codex CLI wrapper (@imports AGENTS.md + skills block)
 
 .ai-framework/              ← the framework's own generated files, as in every project that uses it: project-overview/ and refactoring-plan.md (see "The folder for generated files")
 

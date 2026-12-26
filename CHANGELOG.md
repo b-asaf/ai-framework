@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **Claude Code, Codex and Gemini get the shared rules (step 4.7).** **After pulling:** run `python setup.py`.
 - **The model matrix is removed (DEC-048).** `execution/policy.json` and the profile are the only places for models.
 - **The fix loop has a cap (DEC-047).** After `reviewCycles` fixes (default 2) of the same finding, the orchestrator stops and asks.
 - **Agents cannot open secret files with the read tool (DEC-046).** Search and shell commands can still show them.
