@@ -83,9 +83,9 @@ Method: `git grep` on file names, a reference count for skills, agents and comma
 | `docs/improvement-plan.md` | one test | keep; archived last |
 | `docs/session-summary.md` | handoff, several docs | archive with the transition plan |
 | `docs/inventory.md` | DEC-015, the plans | archive with the transition plan |
-| `docs/parity-draft.md` | improvement plan only | archive now |
-| `docs/pilot-runbook.md` | the plans | archive now |
-| `docs/framework-audit-2026-11.md` | DEC-024, CHANGELOG, improvement plan | archive now |
+| `docs/parity-draft.md` | improvement plan only | archived 2026-12-25 |
+| `docs/pilot-runbook.md` | the plans | archived 2026-12-25 |
+| `docs/framework-audit-2026-11.md` | DEC-024, CHANGELOG, improvement plan | archived 2026-12-25 |
 | `workflow-guide.md` | README, two tests | move what the README lacks into it (5.4), then delete |
 
 ### Instructions, scripts and setup
@@ -98,4 +98,3 @@ Method: `git grep` on file names, a reference count for skills, agents and comma
 ### README
 
 Keep the install, update and verification sections. Rewrite "Repo structure" and the agent and skill lists in 5.4, after the skill merges of improvement item 11.
-
