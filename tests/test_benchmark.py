@@ -167,6 +167,16 @@ class BenchRoot(unittest.TestCase):
             self.assertEqual(resolve.resolve(ROLE, two).model, "m/two")
 
 
+class RealRepoRoot(unittest.TestCase):
+    def test_every_production_role_resolves_in_a_bench_root(self):
+        repo = Path(__file__).resolve().parent.parent
+        for role in ("code-reviewer", "qa"):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as tmp:
+                model = resolve.resolve(role, repo).model
+                root = benchmark.make_bench_root(repo, Path(tmp) / "root", model, role=role)
+                self.assertEqual(resolve.resolve(role, root).model, model)
+
+
 class Scoring(unittest.TestCase):
     def test_a_bug_found_with_the_line_of_the_file(self):
         score = benchmark.score_run(CASE, report_with(bug_finding(CASE)))
