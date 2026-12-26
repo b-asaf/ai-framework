@@ -353,6 +353,19 @@ Then try pushing a commit that deliberately fails lint (or temporarily set `"tes
 
 ---
 
+## Working with it
+
+Treat the agents as a team and stay involved at the checkpoints.
+
+- **State the problem precisely.** Name the screen or endpoint, what happens, what should happen and since when. "Fix the export bug" costs several rounds of questions.
+- **Spec:** check every acceptance criterion and the "out of scope" list.
+- **Design:** question the trade-offs, and reject a bad pattern here, not in the diff. Answer the grill questions honestly.
+- **Diff and draft PR:** it should match the spec, hold one concern and touch no unrelated file. Marking it ready for review is yours.
+- **Mistakes:** say what is wrong and let the flow run again. A fix by hand skips review and tests.
+- **One task per session**, and one PR at a time.
+
+---
+
 ## Everything you can trigger manually
 
 Most of the framework runs automatically (see [Agent and skill trigger
@@ -395,7 +408,7 @@ A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change
 
 `SKIP_DIFF_SIZE_CHECK=1 git push` stays your own emergency switch, and it is not logged. The quick-lane limits (3 files, 60 lines) are not changed by `/oversize`.
 
-**The code graph:** `first-run` builds a graph of each repository's code with graphify (`scripts/graph.py build`: code only, no API key, no cost). It lives in `<generated folder>/graphify/`, which gets its own `.gitignore` so `git add .` never takes it. The orchestrator runs `scripts/graph.py update` at the start of a task, and the architect, the code-reviewer and the implementation agents query it (`query`, `path`, `explain`) through the `code-graph` skill. The framework does not use graphify's git hooks or its installers (they write a `.gitattributes`, a second graph at the repository root, and sections of `AGENTS.md` and `CLAUDE.md`). `python setup.py` installs the graphify CLI with `uv tool install graphifyy`, and `--verify` reports it.
+**The code graph:** `first-run` builds a graph of each repository's code with graphify (`scripts/graph.py build`: code only, no API key, no cost). It lives in `<generated folder>/graphify/`, which gets its own `.gitignore` so staging never picks it up. The orchestrator runs `scripts/graph.py update` at the start of a task, and the architect, the code-reviewer and the implementation agents query it (`query`, `path`, `explain`) through the `code-graph` skill. The framework does not use graphify's git hooks or its installers (they write a `.gitattributes`, a second graph at the repository root, and sections of `AGENTS.md` and `CLAUDE.md`). `python setup.py` installs the graphify CLI with `uv tool install graphifyy`, and `--verify` reports it.
 
 **Git host access:** `first-run` runs `scripts/provider-access.py check` for each repository. It finds the provider (GitHub, GitLab, Azure DevOps) from the `origin` remote, or from a URL you put in the prompt (only the remote's host or `github.com`, `dev.azure.com`, `*.visualstudio.com` and `gitlab.com` are accepted), reads your token from an environment variable (`GITHUB_TOKEN` or `GH_TOKEN`; `ADO_PAT` or `AZURE_DEVOPS_EXT_PAT`; `GITLAB_TOKEN`) and makes one read-only call to prove it works. It never prints the token and never asks for it in the chat: if the variable is missing, first-run tells you its name, the scopes to give the token and how to set it in your own terminal, and you restart OpenCode. The check writes nothing on the git host. Commenting on another pull request is a separate script, `scripts/provider-write.py comment`, that always asks you first (OpenCode prompts before it runs): the text is a file, `--dry-run` shows it without sending anything, and today it works for Azure DevOps only. The same holds for work items: `scripts/provider-access.py workitem --id N` reads the title, description and acceptance criteria of one item (no prompt; people and comments are not printed), and `scripts/provider-write.py workitem set-state` changes its state only after you approve the prompt, and only to a state that the item's own type has. When your prompt names a work item, the orchestrator reads it before the spec.
 
@@ -442,10 +455,9 @@ Make sure your own working tree is clean first so nothing of yours leaks into th
 AGENTS.md                   ← behavior rules (14 rules, XML-tagged) — every tool reads this
 opencode.json               ← OpenCode global config (permission rules; models come from `execution/routing.json`)
 setup.py                    ← run once per machine: links the framework into your tools and sets up the git hooks (`--verify` checks it)
-workflow-guide.md           ← day-to-day developer guide
 
 agents/                     ← 15 agent definitions (models are set in `execution/profiles/default.json`)
-skills/                     ← 44 skill folders (most have a ## Quick reference section)
+skills/                     ← skill folders (most have a ## Quick reference section)
 commands/                   ← slash commands (/task, /quick, /oversize, /review, /first-run, /handoff)
 hooks/                      ← git hooks (commit-msg and pre-push are one launcher over execution/verification/hook.py — copied into new repos via git init.templateDir; `python setup.py --install-hooks <repo>` installs them in an existing repo)
 scripts/                    ← helpers that run during a task, called by agents, hooks and gates (git-context.py, static-analysis.py, quick-lane-check.py, diff-size-check.py, build-verify.py, graph.py, open-draft-pr.py); linked into your tool config folders by setup.py
@@ -464,6 +476,9 @@ instructions/
 docs/
   decisions/                ← one record per decision (DEC-001 and on) with its context and reasoning
   transition-plan.md        ← the plan for the role / profile / policy transition and the cleanup after it
+  improvement-plan.md       ← the changes planned after 2.0.0
+  inventory.md              ← what reads which file
+  archive/                  ← finished working documents
   session-summary.md        ← current framework state — load at start of new session
 ```
 
@@ -514,7 +529,7 @@ action from you — just open a project and start a task.
 | `agent-guidelines`              | Every agent                           |
 | `project-overview/stack.md` | Every agent                           |
 | `code-standards`                | Implementation agents + code-reviewer |
-| `static-code-analysis`          | Linter + code-reviewer (as precheck)  |
+| `static-code-analysis`          | code-reviewer (as precheck)           |
 
 ### Skills — automatic conditional (fire when conditions are met)
 
@@ -541,9 +556,9 @@ action from you — just open a project and start a task.
 | `platform-guard`             | Capacitor project + React-vs-native decision needed                                                                                                                                      |
 | `capacitor-bridge`           | Capacitor plugin or platform-specific code in diff                                                                                                                                       |
 | `readability-cognitive-load` | Any implementation or review task                                                                                                                                                        |
-| `linting-tools`              | Linter agent always loads it                                                                                                                                                             |
-| `testing-strategy`           | QA agent always loads it                                                                                                                                                                 |
-| `xray-scanning`              | Linter agent always loads it                                                                                                                                                             |
+| `linting-tools`              | code-reviewer                                                                                                                            |
+| `testing-strategy`           | qa                                                                                                                                       |
+| `xray-scanning`              | code-reviewer                                                                                                                            |
 
 ### Skills — auto-triggered by context budget (Rule 14)
 
@@ -575,8 +590,14 @@ or by telling the orchestrator directly:
 
 ---
 
+## Common problems
+
 | Problem                                                          | Fix                                                                                                                                                                                                                                                                                                          |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A command you expected to run asks first, or is denied | The rules are in `opencode.json` and the agent's front matter; the last match wins. "Allow always" lasts until restart and overrides denies, and on an edit prompt it allows every edit |
+| A headless run fails on a permission | Nobody can answer a prompt there, so it is rejected. Allow the command in the role's rules, or run it in a session |
+| On Windows, `--verify` says OpenCode does not use Git Bash | Run `python setup.py`, then restart OpenCode. With PowerShell some commands run unchecked (DEC-044) |
+| `lizard`, `jscpd` or `graphify` is missing | Run `python setup.py --verify`; it names the missing tool and how to install it |
 | `python: command not found`                                      | Try `python3 setup.py` instead                                                                                                                                                                                                                                                                               |
 | `WinError 1314` / `Permission denied` on file symlinks (Windows) | Setup doesn't need admin rights or Developer Mode — it auto-falls back to copying those files instead. This just means they won't auto-update on `git pull`; re-run `python setup.py` after pulling, or ask IT to enable Developer Mode (`Settings → System → For developers`) for live-linked files instead |
 | After `git pull` files seem stale (Windows copy mode)            | Re-run `python setup.py` — copies don't auto-update like symlinks. Run `python setup.py --verify` anytime to check without changing anything                                                                                                                                                                 |

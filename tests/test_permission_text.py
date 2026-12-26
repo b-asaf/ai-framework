@@ -47,7 +47,7 @@ class CommitStaging(unittest.TestCase):
     """DEC-031: Check 4 stages the files of the PR by path, and file work goes through the built-in tools."""
 
     def live_texts(self):
-        paths = [REPO / "AGENTS.md", REPO / "workflow-guide.md"]
+        paths = [REPO / "AGENTS.md", REPO / "README.md"]
         for folder in TEXT_FOLDERS:
             paths += sorted((REPO / folder).rglob("*.md"))
         return {path.relative_to(REPO).as_posix(): read(path) for path in paths}
