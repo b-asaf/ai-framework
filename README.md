@@ -277,6 +277,12 @@ Symlinks update automatically — no need to re-run setup after pulling.
 
 ---
 
+## Usage per agent
+
+`python tools/usage.py` prints tokens, cost and duration by role and model, from the run records of the headless runner. Interactive sessions are not included.
+
+---
+
 ## Is it working? — 6 steps
 
 Run these after setup to confirm the framework is active. (These are
