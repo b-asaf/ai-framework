@@ -316,3 +316,5 @@ Caveats: two repeats per cell and two TypeScript cases, so the cases screen out 
 ## Reviewer retest after DEC-049 (2026-12-26)
 
 `gpt-6.1-sol` alone, 7 cases, 3 repeats, 21 runs, on `main` after the clean-code files moved under `code-standards`. Valid reports 19 of 21, bugs found 14 of 15, false positives 1 of 6, stable verdicts 6 of 7, $2.361, mean 57 s. The earlier run of this model (E12) had 21 of 21, 15 of 15, 0 of 6 and $1.759. The missed bug was a run without a report. One run of each does not show whether the move caused the drop.
+
+After DEC-052 (same setup, resumed once after a stop): valid 20 of 21, bugs found 14 of 15, false positives 0 of 6, stable verdicts 6 of 7, $2.414, mean 57 s. No sign of a regression.

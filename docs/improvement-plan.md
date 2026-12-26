@@ -213,11 +213,11 @@ Items 2 and 6 come before item 1 because the gatekeeper's work moves into them.
 |---|---|---|---|---|---|
 | 1 | Remove the gatekeeper hop | | | | dropped: the soak kept the gatekeeper (one real catch, one miss), DEC-052 |
 | 2 | Finding IDs and a retry cap | DEC-052 | | | done except making `id` and `status` required, after real runs |
-| 3 | Diff-scoped static analysis | | | | not started |
+| 3 | Diff-scoped static analysis | DEC-053 | | | built, without the ESLint ruleset |
 | 4 | Lane procedures out of `orchestrator.md` | | | | not started |
 | 5 | Conditional `plan-reviewer` |  | | | deferred with step 3B.2 (DEC-051) |
 | 6 | Reviewer scope pass | DEC-052 | | | built; seeded over-engineered diff not yet tried |
-| 7 | Java/Spring pack and naming rules | | | | not started |
+| 7 | Java/Spring pack and naming rules |  | | | dropped: the framework stays language-agnostic |
 | 8 | Intake brief | DEC-052 | | | built |
 | 9 | Fold `refactor-planner` | | | | not started |
 | 10 | One session per PR | | | | not started |
@@ -248,7 +248,12 @@ Run these in the repository (Git Bash). Each one fixes an assumption this plan m
 
 **State on 2026-12-26.** 2.0.0 is tagged with the verdict "keep". The transition plan is finished and archived; step 3B.2 is deferred (DEC-051). Item 11 steps 1, 4, 5 and 6 are done; steps 2 and 3 were skipped by the developer's choice.
 
-**Order (DEC-052), one PR each:** (1) items 6, 8, 12 and the rest of 2; (2) item 3; (3) items 4, 9 and 10; (4) item 7, which needs Moshe's `skills/backend-dev-guidelines/` and `instructions/SHARED.md`. Re-run the reviewer benchmark after PR 1.
+**Order, one PR each:** (1) done, DEC-052; (2) item 3, DEC-053; (3) items 4, 9 and 10; (4) project skills and docs, in place of item 7.
+
+**PR 4, agreed with the developer on 2026-12-27**
+- First-run lists each repo's own skills and docs in `stack.md`, with when to read each. Agents read them by path, also from a parent folder: OpenCode finds project skills only from the session folder upwards.
+- On a conflict the project wins on code style, patterns and architecture; the framework wins on safety (permissions, git, secrets).
+- `[XXX]` and its checks are removed. First-run writes `stack.md` last, so a missing or empty one means first-run is due.
 
 **Left over from the transition plan, none of it blocking**
 - A fresh-clone install that follows only the README (5.4).

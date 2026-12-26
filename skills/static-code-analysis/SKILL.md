@@ -53,7 +53,7 @@ Do not treat a missing tool as a code failure. It is an environment issue the de
 
 ## How to run
 
-Run the script on the changed files or folders. It runs lizard as `python -m lizard` (so PATH does not matter) and jscpd with the console reporter, and it writes nothing into the project:
+Run the script on the changed files or folders. It runs lizard as `python -m lizard` (so PATH does not matter) and jscpd with the console reporter, and it writes nothing into the project. Only findings on lines the branch changed (against `diffBaseBranch`, else `origin/HEAD`) fail it; `CONTEXT:` lines are older findings. `SCOPE: whole files` means no base was found; `--all` asks for that:
 
 ```bash
 python "$HOME/.config/opencode/scripts/static-analysis.py" <changed-file-or-dir> [...]
