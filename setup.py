@@ -122,35 +122,33 @@ def build_links(det):
 
 # ── Stale link cleanup ─────────────────────────────────────────────────────────
 
+def _scan_dirs():
+    """The tool folders that may hold links into the repo."""
+    extra = [COPILOT_INTELLIJ] if IS_WIN and COPILOT_INTELLIJ else []
+    return [OPENCODE_DIR, CLAUDE_DIR, CODEX_DIR, GEMINI_DIR, *extra]
+
+def _stale_links(current_targets):
+    """Symlinks in the tool folders that point into the repo but not at a current target."""
+    for folder in (d for d in _scan_dirs() if d.exists()):
+        for item in (i for i in folder.iterdir() if i.is_symlink()):
+            target = item.resolve()
+            if target.is_relative_to(REPO) and str(target) not in current_targets:
+                yield item
+
+def _remove_stale(item):
+    try:
+        item.unlink()
+        warn(f"removed stale link: {item.relative_to(HOME)}")
+        return True
+    except Exception as exc:
+        warn(f"could not remove stale link {item}: {exc}")
+        return False
+
 def cleanup_stale(links):
     """Remove symlinks that point into the repo but aren't in the current link table."""
     bold("Checking for stale links...")
     current_targets = {str(t) for _, t, _ in links}
-    stale_count = 0
-
-    # Dirs to scan for stale links pointing at this repo
-    scan_dirs = [OPENCODE_DIR, CLAUDE_DIR, CODEX_DIR, GEMINI_DIR]
-    if IS_WIN and COPILOT_INTELLIJ:
-        scan_dirs.append(COPILOT_INTELLIJ)
-
-    for d in scan_dirs:
-        if not d.exists():
-            continue
-        for item in d.iterdir():
-            if item.is_symlink():
-                target = item.resolve()
-                try:
-                    target.relative_to(REPO)
-                    in_repo = True
-                except ValueError:
-                    in_repo = False
-                if in_repo and str(target) not in current_targets:
-                    try:
-                        item.unlink()
-                        warn(f"removed stale link: {item.relative_to(HOME)}")
-                        stale_count += 1
-                    except Exception as exc:
-                        warn(f"could not remove stale link {item}: {exc}")
+    stale_count = sum(_remove_stale(item) for item in _stale_links(current_targets))
 
     if stale_count == 0:
         ok("No stale links found")
@@ -232,75 +230,72 @@ def make_link(link, target, kind):
 
 # ── Apply links with verification ─────────────────────────────────────────────
 
+def _label(link):
+    try:
+        return Path("~") / link.relative_to(HOME)
+    except ValueError:
+        return link
+
+def _create_link(link, target, kind, errors, warnings):
+    """Make one link; True when it was made."""
+    if not target.exists():
+        warnings.append(f"source missing — skipped: {target.relative_to(REPO)}")
+        warn(f"SKIP {link.name} (source missing: {target.relative_to(REPO)})")
+        return False
+    label = _label(link)
+    try:
+        make_link(link, target, kind)
+        ok(str(label))
+        return True
+    except Exception as exc:
+        errors.append(f"{label} -> {target.relative_to(REPO)}: {exc}")
+        err(f"FAIL {label} ({exc})")
+        return False
+
+def _verify_symlink(link, kind, errors):
+    label, resolved = _label(link), link.resolve()
+    if not resolved.exists():
+        errors.append(f"broken symlink: {label} -> {resolved} (does not exist)")
+        err(f"BROKEN {label}")
+    elif kind == "file" and not resolved.is_file():
+        errors.append(f"wrong type: {label} resolves to a directory, expected file")
+        err(f"WRONG TYPE {label}")
+    elif kind == "dir" and not resolved.is_dir():
+        errors.append(f"wrong type: {label} resolves to a file, expected directory")
+        err(f"WRONG TYPE {label}")
+    else:
+        ok(f"verified: {label}")
+
+def _verify_copy(link, target, kind, warnings):
+    """A copied file (Windows without symlink privilege) or a junction."""
+    label = _label(link)
+    if kind != "file":
+        ok(f"verified (junction): {label}")
+    elif target.exists() and _file_hash(target) != _file_hash(link):
+        warnings.append(f"copied file out of date: {label}")
+        warn(f"OUT OF DATE {label} — re-run setup.py to refresh")
+        _copy_drift_found[0] = True
+    else:
+        ok(f"verified (copy): {label}")
+
 def apply_links(links):
     """Create all links then verify every one resolves correctly."""
     errors   = []
     warnings = []
-    done     = 0
 
     # Phase 1 — create
     bold("Wiring symlinks...")
-    for link, target, kind in links:
-        if not target.exists():
-            warnings.append(f"source missing — skipped: {target.relative_to(REPO)}")
-            warn(f"SKIP {link.name} (source missing: {target.relative_to(REPO)})")
-            continue
-        try:
-            label = Path("~") / link.relative_to(HOME)
-        except ValueError:
-            label = link
-        try:
-            make_link(link, target, kind)
-            ok(str(label))
-            done += 1
-        except Exception as exc:
-            msg = f"{label} -> {target.relative_to(REPO)}: {exc}"
-            errors.append(msg)
-            err(f"FAIL {label} ({exc})")
+    done = sum([_create_link(*entry, errors, warnings) for entry in links])
 
     # Phase 2 — verify every created link resolves
     print()
     bold("Verifying links...")
     for link, target, kind in links:
-        if not link.exists() and not link.is_symlink():
-            continue  # was skipped
-        try:
-            label = Path("~") / link.relative_to(HOME)
-        except ValueError:
-            label = link
-
         if link.is_symlink():
-            resolved = link.resolve()
-            if not resolved.exists():
-                msg = f"broken symlink: {label} -> {resolved} (does not exist)"
-                errors.append(msg)
-                err(f"BROKEN {label}")
-            elif kind == "file" and not resolved.is_file():
-                msg = f"wrong type: {label} resolves to a directory, expected file"
-                errors.append(msg)
-                err(f"WRONG TYPE {label}")
-            elif kind == "dir" and not resolved.is_dir():
-                msg = f"wrong type: {label} resolves to a file, expected directory"
-                errors.append(msg)
-                err(f"WRONG TYPE {label}")
-            else:
-                ok(f"verified: {label}")
+            _verify_symlink(link, kind, errors)
         elif link.exists():
-            # Copied file (fallback on Windows without symlink privilege) — verify content matches
-            if kind == "file":
-                if target.exists() and _file_hash(target) != _file_hash(link):
-                    msg = f"copied file out of date: {label}"
-                    warnings.append(msg)
-                    warn(f"OUT OF DATE {label} — re-run setup.py to refresh")
-                    _copy_drift_found[0] = True
-                else:
-                    ok(f"verified (copy): {label}")
-            else:
-                ok(f"verified (junction): {label}")
-        else:
-            msg = f"missing after wiring: {label}"
-            errors.append(msg)
-            err(f"MISSING {label}")
+            _verify_copy(link, target, kind, warnings)
+        # otherwise it was skipped or failed, and phase 1 reported it
 
     return done, errors, warnings
 
@@ -815,6 +810,33 @@ def check_model_routing(det):
     )
 
 
+def _report_links(links):
+    bold("Symlink/copy status:")
+    for link, target, kind in links:
+        if not link.exists() and not link.is_symlink():
+            warn(f"missing: {link.name} — run 'python setup.py' to install")
+        elif link.is_symlink() or (IS_WIN and kind == "dir"):
+            ok(f"linked: {link.name}")
+        elif kind == "file" and target.exists():
+            _report_copy(link, target)
+
+def _report_copy(link, target):
+    if _file_hash(target) == _file_hash(link):
+        ok(f"copy up to date: {link.name}")
+    else:
+        warn(f"copy out of date: {link.name} — run 'python setup.py' to refresh")
+
+def _report_template_dir():
+    template_dir = REPO / "git-template"
+    current = subprocess.run(
+        ["git", "config", "--global", "--get", "init.templateDir"],
+        capture_output=True, text=True
+    ).stdout.strip()
+    if current and Path(current).resolve() == template_dir.resolve() and not template_dir.exists():
+        warn(f"git init.templateDir points at {template_dir}, which doesn't exist")
+        info("Every 'git clone'/'git init' on this machine warns until this is fixed")
+        info("Fix: 'python setup.py' to restore it, or 'python setup.py --uninstall' to remove the config")
+
 def verify_only():
     """Read-only health check: no files are written, no links are touched.
     Lets a dev re-check status anytime (e.g. after setting GITHUB_TOKEN, or after IT
@@ -828,18 +850,7 @@ def verify_only():
     det = detect()
     links = build_links(det)
 
-    bold("Symlink/copy status:")
-    for link, target, kind in links:
-        if not link.exists() and not link.is_symlink():
-            warn(f"missing: {link.name} — run 'python setup.py' to install")
-            continue
-        if link.is_symlink() or (IS_WIN and kind == "dir"):
-            ok(f"linked: {link.name}")
-        elif kind == "file" and target.exists():
-            if _file_hash(target) == _file_hash(link):
-                ok(f"copy up to date: {link.name}")
-            else:
-                warn(f"copy out of date: {link.name} — run 'python setup.py' to refresh")
+    _report_links(links)
     print()
 
     check_model_routing(det)
@@ -857,15 +868,7 @@ def verify_only():
     check_graphify()
     print()
 
-    template_dir = REPO / "git-template"
-    current = subprocess.run(
-        ["git", "config", "--global", "--get", "init.templateDir"],
-        capture_output=True, text=True
-    ).stdout.strip()
-    if current and Path(current).resolve() == template_dir.resolve() and not template_dir.exists():
-        warn(f"git init.templateDir points at {template_dir}, which doesn't exist")
-        info("Every 'git clone'/'git init' on this machine warns until this is fixed")
-        info("Fix: 'python setup.py' to restore it, or 'python setup.py --uninstall' to remove the config")
+    _report_template_dir()
     print()
 
     print_action_required()
@@ -873,27 +876,22 @@ def verify_only():
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 
-def main():
-    if "--verify" in sys.argv:
+def _run_option(argv):
+    """Run --verify, --uninstall or --install-hooks; False for a normal setup."""
+    if "--verify" in argv:
         verify_only()
-        return
-    if "--uninstall" in sys.argv:
+    elif "--uninstall" in argv:
         uninstall_git_template()
-        return
-    if "--install-hooks" in sys.argv:
-        args = sys.argv[sys.argv.index("--install-hooks") + 1:]
+    elif "--install-hooks" in argv:
+        args = argv[argv.index("--install-hooks") + 1:]
         if len(args) != 1:
             sys.exit("usage: python setup.py --install-hooks <repo>")
         sys.exit(0 if install_hooks(args[0]) else 1)
+    else:
+        return False
+    return True
 
-    print()
-    bold("ai-framework setup")
-    bold("=" * 44)
-    info(f"version: {FRAMEWORK_VERSION}")
-    info(f"repo: {REPO}")
-    print()
-
-    det = detect()
+def _print_detected(det):
     bold("Detected tools:")
     labels = {
         "opencode":         "OpenCode          [PRIMARY]",
@@ -908,6 +906,37 @@ def main():
         status = _c("0;32", "found") if found else _c("0;90", "not found")
         print(f"     {label:<34} {status}")
     print()
+
+def _collect_action_items():
+    # Collect the remaining action items that only make sense after wiring
+    if IS_WIN and _FILE_SYMLINK_OK is False:
+        _need_action(
+            "File symlinks not available on this machine",
+            "Root config files were copied instead of linked — this is safe,",
+            "but they won't auto-update on 'git pull' like the rest of the framework does.",
+            "After every 'git pull': re-run 'python setup.py' to refresh them.",
+            "To get live-linked files instead: ask IT to enable Developer Mode",
+            "(Settings -> System -> For developers), then re-run setup.py.",
+        )
+    if _copy_drift_found[0]:
+        _need_action(
+            "Some copied files are out of date",
+            "Re-run 'python setup.py' to refresh them (see OUT OF DATE lines above).",
+        )
+
+def main():
+    if _run_option(sys.argv):
+        return
+
+    print()
+    bold("ai-framework setup")
+    bold("=" * 44)
+    info(f"version: {FRAMEWORK_VERSION}")
+    info(f"repo: {REPO}")
+    print()
+
+    det = detect()
+    _print_detected(det)
 
     # Build the full link table first (needed for both cleanup and wiring)
     links = build_links(det)
@@ -941,21 +970,7 @@ def main():
     install_graphify()
     print()
 
-    # Collect the remaining action items that only make sense after wiring
-    if IS_WIN and _FILE_SYMLINK_OK is False:
-        _need_action(
-            "File symlinks not available on this machine",
-            "Root config files were copied instead of linked — this is safe,",
-            "but they won't auto-update on 'git pull' like the rest of the framework does.",
-            "After every 'git pull': re-run 'python setup.py' to refresh them.",
-            "To get live-linked files instead: ask IT to enable Developer Mode",
-            "(Settings -> System -> For developers), then re-run setup.py.",
-        )
-    if _copy_drift_found[0]:
-        _need_action(
-            "Some copied files are out of date",
-            "Re-run 'python setup.py' to refresh them (see OUT OF DATE lines above).",
-        )
+    _collect_action_items()
 
     # Final summary
     bold("=" * 44)
