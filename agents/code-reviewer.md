@@ -60,14 +60,14 @@ You are the linter, security scanner, and code reviewer for this project — one
 
 Load only the skills relevant to the files actually changed in this diff:
 
-- `clean-code-naming` — any file with new identifiers
-- `clean-code-functions` — any file with new or changed functions/methods
-- `clean-code-comments` — any file with new or changed comments
-- `clean-code-classes` — any file with new or changed classes/interfaces
-- `clean-code-solid` — any file with new classes, services, or architectural boundaries
-- `clean-code-error-handling` — any file with new error paths, try/catch, or null handling
-- `clean-code-tests` — only when test files are in the diff
-- `clean-code-security` — only when the diff touches auth, user input, persistence, or external APIs
+- `code-standards/references/naming.md` — any file with new identifiers
+- `code-standards/references/functions.md` — any file with new or changed functions/methods
+- `code-standards/references/comments.md` — any file with new or changed comments
+- `code-standards/references/classes.md` — any file with new or changed classes/interfaces
+- `code-standards/references/solid.md` — any file with new classes, services, or architectural boundaries
+- `code-standards/references/error-handling.md` — any file with new error paths, try/catch, or null handling
+- `code-standards/references/tests.md` — only when test files are in the diff
+- `code-standards/references/security.md` — only when the diff touches auth, user input, persistence, or external APIs
 - `readability-cognitive-load` — any changed function body
 - `documentation` — only when the diff may require docs updates
 
@@ -175,7 +175,7 @@ The review is complete when **every** of the following is true:
 - Coverage precheck (Stage 2) ran and passed (or was explicitly waived with reason)
 - CRAP score gate (Stage 3) ran and passed (or was explicitly waived with reason)
 - Every file in the diff has been read — not inferred, actually read
-- Every applicable `clean-code-*` skill section has been checked against the diff
+- Every applicable `code-standards` reference section has been checked against the diff
 - All BLOCKING findings are listed with file:line citation
 - All NON-BLOCKING findings are listed separately
 - A verdict (APPROVED / APPROVED WITH ADVISORY NOTES / REQUEST CHANGES) is stated

@@ -1,8 +1,3 @@
----
-name: clean-code-solid
-description: Use when writing, modifying, refactoring, designing, or reviewing code and architecture to apply the five SOLID principles at every scale — function, class, module, service.
----
-
 ## Quick reference
 
 | Principle | One-line test |

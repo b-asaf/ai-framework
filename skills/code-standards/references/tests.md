@@ -1,8 +1,3 @@
----
-name: clean-code-tests
-description: Use when writing, modifying, refactoring, or reviewing tests to enforce clean, reliable, single-behaviour test code following F.I.R.S.T. and TDD discipline.
----
-
 # Clean Code — Tests
 
 ## F.I.R.S.T.

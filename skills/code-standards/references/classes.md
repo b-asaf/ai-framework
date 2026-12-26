@@ -1,11 +1,6 @@
----
-name: clean-code-classes
-description: Use when writing, modifying, refactoring, or reviewing classes, interfaces, and modules to enforce cohesion, size, and organisation. SOLID principles are covered separately in clean-code-solid.
----
-
 # Clean Code — Classes
 
-> SOLID principles (SRP, OCP, LSP, ISP, DIP) are defined in `skills/clean-code-solid/SKILL.md`. This skill focuses on class-level design: size, cohesion, and organisation.
+> SOLID principles (SRP, OCP, LSP, ISP, DIP) are defined in `skills/code-standards/references/solid.md`. This skill focuses on class-level design: size, cohesion, and organisation.
 
 ## Rules
 
