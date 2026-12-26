@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **The transition plan is finished and archived; `plan-reviewer` in the headless runner is deferred (DEC-051).**
 - **The README replaces `workflow-guide.md` (step 5.4)**, and a test checks the names it lists.
 - **`surgical-changes` and `AGENTS-reference.md` are deleted (DEC-050).** Rule 10 and the orchestrator already say it.
 - **The 8 `clean-code-*` skills are reference files of `code-standards` (DEC-049).**

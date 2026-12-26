@@ -475,11 +475,8 @@ instructions/
 
 docs/
   decisions/                ← one record per decision (DEC-001 and on) with its context and reasoning
-  transition-plan.md        ← the plan for the role / profile / policy transition and the cleanup after it
   improvement-plan.md       ← the changes planned after 2.0.0
-  inventory.md              ← what reads which file
   archive/                  ← finished working documents
-  session-summary.md        ← current framework state — load at start of new session
 ```
 
 **`scripts/` and `tools/` are different on purpose (DEC-024).** `scripts/` holds helpers that run during a task: agents, hooks and gates call them by path, and `setup.py` links the folder into your tool config folders. `tools/` is for whoever maintains the framework: the validator, the routing generator, the run record report, the names guard and their shared code. It is not linked into any tool and agents do not call it; the runner in `execution/` imports `tools/lib`. A test (`tests/test_readme_folders.py`) fails when a top-level folder is missing from the block above.
