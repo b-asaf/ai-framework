@@ -49,6 +49,16 @@ def _write_policy(source, target, trial_model):
     target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def _copy_evaluations(source, root):
+    """Copy the evaluation records the policy names: routing checks that each one exists."""
+    data = json.loads((root / "execution" / "policy.json").read_text(encoding="utf-8-sig"))
+    named = {entry.get("evaluation") for entry in data.get("models", {}).values() if isinstance(entry, dict)}
+    for name in sorted(filter(None, named)):
+        if (source / name).is_file():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / name, root / name)
+
+
 def make_bench_root(repo_root, directory, model, effort=None, trial=False, role=ROLE):
     """A framework folder that differs from repo_root only in the profile: the role runs on model."""
     source, root = Path(repo_root), Path(directory)
@@ -56,6 +66,7 @@ def make_bench_root(repo_root, directory, model, effort=None, trial=False, role=
     (root / "agents").mkdir()
     _write_policy(source / "execution" / "policy.json", root / "execution" / "policy.json", model if trial else None)
     shutil.copyfile(source / "agents" / f"{role}.md", root / "agents" / f"{role}.md")
+    _copy_evaluations(source, root)
     entry = {"model": model, "effort": effort} if effort else {"model": model}
     profile = {"version": 1, "agents": {role: entry}}
     text = json.dumps(profile, indent=2) + "\n"

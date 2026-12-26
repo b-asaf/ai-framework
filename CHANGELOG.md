@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **The benchmarks run again when the production model is experimental:** the evaluation records are copied into the benchmark folder.
 - **The transition plan is finished and archived; `plan-reviewer` in the headless runner is deferred (DEC-051).**
 - **The README replaces `workflow-guide.md` (step 5.4)**, and a test checks the names it lists.
 - **`surgical-changes` and `AGENTS-reference.md` are deleted (DEC-050).** Rule 10 and the orchestrator already say it.
