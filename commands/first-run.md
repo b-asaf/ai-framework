@@ -1,5 +1,6 @@
 ---
 description: Manually trigger first-run analysis for the current project. Use when project-overview is stale.
+agent: build
 ---
 
 Run a full first-run analysis on the current project:

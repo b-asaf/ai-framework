@@ -384,6 +384,7 @@ by name, in one place, so nothing manual gets lost in the automatic tables.
 | `/oversize`  | Approve a branch that is over the line limit, as one PR or split (only you can declare it)           |
 | `/review`    | Full post-implementation pipeline on the current branch — code-reviewer, qa, gatekeeper              |
 | `/first-run` | Manually re-run first-run analysis (project-overview is stale)                        |
+| `/retro`     | Propose fixes after a hard session, and record your answer to each review finding                    |
 | `/handoff`   | Compact the session — saves a handoff doc, appends to `docs/session-summary.md`                      |
 
 **Running `/quick` - the quick lane for a small change you decide is small:**
@@ -413,6 +414,14 @@ A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change
 **The code graph:** `first-run` builds a graph of each repository's code with graphify (`scripts/graph.py build`: code only, no API key, no cost). It lives in `<generated folder>/graphify/`, which gets its own `.gitignore` so staging never picks it up. The orchestrator runs `scripts/graph.py update` at the start of a task, and the architect, the code-reviewer and the implementation agents query it (`query`, `path`, `explain`) through the `code-graph` skill. The framework does not use graphify's git hooks or its installers (they write a `.gitattributes`, a second graph at the repository root, and sections of `AGENTS.md` and `CLAUDE.md`). `python setup.py` installs the graphify CLI with `uv tool install graphifyy`, and `--verify` reports it.
 
 **Git host access:** `first-run` runs `scripts/provider-access.py check` for each repository. It finds the provider (GitHub, GitLab, Azure DevOps) from the `origin` remote, or from a URL you put in the prompt (only the remote's host or `github.com`, `dev.azure.com`, `*.visualstudio.com` and `gitlab.com` are accepted), reads your token from an environment variable (`GITHUB_TOKEN` or `GH_TOKEN`; `ADO_PAT` or `AZURE_DEVOPS_EXT_PAT`; `GITLAB_TOKEN`) and makes one read-only call to prove it works. It never prints the token and never asks for it in the chat: if the variable is missing, first-run tells you its name, the scopes to give the token and how to set it in your own terminal, and you restart OpenCode. The check writes nothing on the git host. Commenting on another pull request is a separate script, `scripts/provider-write.py comment`, that always asks you first (OpenCode prompts before it runs): the text is a file, `--dry-run` shows it without sending anything, and today it works for Azure DevOps only. The same holds for work items: `scripts/provider-access.py workitem --id N` reads the title, description and acceptance criteria of one item (no prompt; people and comments are not printed), and `scripts/provider-write.py workitem set-state` changes its state only after you approve the prompt, and only to a state that the item's own type has. When your prompt names a work item, the orchestrator reads it before the spec.
+
+**Running `/retro` - learning from a session:**
+
+It is manual: no hook or agent runs it, so run it at the end of a session that was harder than it should have been, or after a review whose findings you want recorded. Type `/retro` in that session. It runs as `build`.
+
+1. It asks what you did with each review finding (`fixed`, `wrong`, `intentional`, `not-worth-it`) and whether the review missed a bug, and appends your answers to `review-feedback.md` in the folder for generated files. Nothing reads that file automatically yet.
+2. It asks what went wrong and lists at most five fixes, each tied to a moment in the session: a check first, then a reviewer rule, a pointer to a file, or an instruction to delete.
+3. You pick. Apart from the feedback log, nothing changes before that. A `project` fix goes through a normal task. A `framework` fix comes as a note without project details, which you take to this repository yourself.
 
 **Running `/review` — no arguments, no separate setup:**
 
@@ -459,7 +468,7 @@ setup.py                    ← run once per machine: links the framework into y
 
 agents/                     ← 15 agent definitions (models are set in `execution/profiles/default.json`)
 skills/                     ← skill folders (most have a ## Quick reference section)
-commands/                   ← slash commands (/task, /quick, /oversize, /review, /first-run, /handoff)
+commands/                   ← slash commands (/task, /quick, /oversize, /review, /first-run, /retro, /handoff)
 hooks/                      ← git hooks (commit-msg and pre-push are one launcher over execution/verification/hook.py — copied into new repos via git init.templateDir; `python setup.py --install-hooks <repo>` installs them in an existing repo)
 scripts/                    ← helpers that run during a task, called by agents, hooks and gates (git-context.py, static-analysis.py, quick-lane-check.py, diff-size-check.py, build-verify.py, graph.py, open-draft-pr.py); linked into your tool config folders by setup.py
 tools/                      ← maintainer tooling, not linked into any tool: validate_framework.py, generate_routing.py, usage.py (run record report), check_names.py (names guard), and lib/ (shared code that the validator and the runner import)
