@@ -248,12 +248,7 @@ Run these in the repository (Git Bash). Each one fixes an assumption this plan m
 
 **State on 2026-12-26.** 2.0.0 is tagged with the verdict "keep". The transition plan is finished and archived; step 3B.2 is deferred (DEC-051). Item 11 steps 1, 4, 5 and 6 are done; steps 2 and 3 were skipped by the developer's choice.
 
-**Order, one PR each:** (1) done, DEC-052; (2) item 3, DEC-053; (3) items 4, 9 and 10; (4) project skills and docs, in place of item 7.
-
-**PR 4, agreed with the developer on 2026-12-27**
-- First-run lists each repo's own skills and docs in `stack.md`, with when to read each. Agents read them by path, also from a parent folder: OpenCode finds project skills only from the session folder upwards.
-- On a conflict the project wins on code style, patterns and architecture; the framework wins on safety (permissions, git, secrets).
-- `[XXX]` and its checks are removed. First-run writes `stack.md` last, so a missing or empty one means first-run is due.
+**The plan is done** with DEC-056. Dropped or deferred: items 1, 5 and 7. Still open: `id` and `status` required in the schemas, after real runs.
 
 **Left over from the transition plan, none of it blocking**
 - A fresh-clone install that follows only the README (5.4).

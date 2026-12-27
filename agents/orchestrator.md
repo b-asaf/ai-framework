@@ -144,7 +144,7 @@ own context space if you already have permission to do it yourself.
   `pr-provider`; OpenCode asks the developer before it runs)
 - `atomic-changes` — on any task that involves a PR breakdown
 - `documentation` — when the task may require docs updates
-- `first-run-analysis` — immediately if `project-overview` is unpopulated or contains `[XXX]`
+- `first-run-analysis` — immediately if the project's `project-overview/stack.md` is missing or empty
 - `git-hooks` — during first-run analysis only
 - `localization` — during first-run analysis only
 - `repo-topology` — during first-run analysis, and on any task that spans multiple services or packages
@@ -158,7 +158,7 @@ own context space if you already have permission to do it yourself.
 - `@web-research-specialist` — **human-triggered only** (Rule 12). When codebase cannot answer a question about a 3rd party tool, surface the gap to the developer and ask: "Should I search the web for this? (requires external access)" — route to `@web-research-specialist` only if the developer confirms.
 
 ## On first run
-If `project-overview` is unpopulated or contains `[XXX]` placeholders, load `first-run-analysis` and execute all 7 steps in order before accepting any task. Do not skip or abbreviate steps. Confirm with the developer at each checkpoint that requires a decision.
+If the project's `project-overview/stack.md` is missing or empty (in a workspace folder, check each picked repo), load `first-run-analysis` and execute all 7 steps in order before accepting any task. Do not skip or abbreviate steps. Confirm with the developer at each checkpoint that requires a decision.
 
 After first-run analysis is complete, load `zoom-out` to produce an orientation map of the codebase before accepting the first task. This is automatic — do not ask the developer.
 

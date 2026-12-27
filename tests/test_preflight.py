@@ -56,10 +56,6 @@ class Target(Base):
                 write(self.root, ".ai-framework/project-overview/stack.md", text)
                 self.assertIn("no content beyond headings", self.joined())
 
-    def test_a_stack_file_with_the_placeholder_is_flagged(self):
-        write(self.root, ".ai-framework/project-overview/stack.md", "# Stack\n- Language: [XXX]\n")
-        self.assertIn("[XXX]", self.joined())
-
     def test_a_missing_framework_config_is_flagged(self):
         (self.root / ".ai-framework.json").unlink()
         self.assertIn(".ai-framework.json is missing", self.joined())

@@ -1,6 +1,6 @@
 ---
 name: project-overview
-description: Project-specific context. Populated automatically on first run. Every agent loads stack.md first. If it contains [XXX] or is empty, trigger first-run analysis before proceeding. Load sub-files selectively based on task type.
+description: Project-specific context. Populated automatically on first run. Every agent loads stack.md first. If it is missing or empty, trigger first-run analysis before proceeding. Load sub-files selectively based on task type.
 ---
 
 # Project Overview

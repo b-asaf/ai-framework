@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **A project's own skills and docs are used, and `[XXX]` is gone (DEC-056).** **For a project set up before:** run `/first-run` once.
 - **Lane steps live in the command files, and compact mode is no longer automatic (DEC-055).**
 - **`refactor-planner` is part of `architect` (DEC-054).**
 - **Static analysis judges only changed lines (DEC-053).** `--all` gives the old whole-file result.

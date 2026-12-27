@@ -355,6 +355,8 @@ Then try pushing a commit that deliberately fails lint (or temporarily set `"tes
 
 ## Working with it
 
+**Your project's own skills and docs** are used with the framework's. First-run lists them in `stack.md`; run `/first-run` again after adding one. The project wins on code style, patterns and architecture; the framework wins on permissions, git and secrets.
+
 Treat the agents as a team and stay involved at the checkpoints.
 
 - **State the problem precisely.** Name the screen or endpoint, what happens, what should happen and since when. "Fix the export bug" costs several rounds of questions.
@@ -381,7 +383,7 @@ by name, in one place, so nothing manual gets lost in the automatic tables.
 | `/quick`     | Quick lane for a small change you declare yourself: no spec or plan, review, QA and gate still run    |
 | `/oversize`  | Approve a branch that is over the line limit, as one PR or split (only you can declare it)           |
 | `/review`    | Full post-implementation pipeline on the current branch — code-reviewer, qa, gatekeeper              |
-| `/first-run` | Manually re-run first-run analysis (project-overview is stale or has `[XXX]`)                        |
+| `/first-run` | Manually re-run first-run analysis (project-overview is stale)                        |
 | `/handoff`   | Compact the session — saves a handoff doc, appends to `docs/session-summary.md`                      |
 
 **Running `/quick` - the quick lane for a small change you decide is small:**
@@ -530,7 +532,7 @@ action from you — just open a project and start a task.
 
 | Skill                        | Condition                                                                                                                                                                                |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `first-run-analysis`         | `project-overview` is empty or contains `[XXX]`                                                                                                                                          |
+| `first-run-analysis`         | `stack.md` is missing or empty                                                                                                                                          |
 | `zoom-out`                   | First session on a project (after first-run) or long gap between sessions                                                                                                                |
 | `repo-topology`              | During first-run analysis or any cross-service task                                                                                                                                      |
 | `build-verify`               | Loaded by `backend`, `frontend`, `frontend-error-fixer`, `api`, `db`, `ui` — always runs before any of them declares work done, not conditional                                          |
@@ -579,7 +581,7 @@ or by telling the orchestrator directly:
 | `caveman`                         | "Be brief" / "caveman mode"                  | Compressed output — also fires automatically at budget threshold                      |
 | `handoff`                         | "Handoff" / `/handoff`                       | Session compact — also fires automatically at budget threshold                        |
 | `zoom-out`                        | "Zoom out" / "orient me"                     | Orientation map — also fires automatically on first session                           |
-| `first-run-analysis`              | "Re-scan the project" or `/first-run`                        | Manual refresh of project-overview (auto-fires on `[XXX]`)                            |
+| `first-run-analysis`              | "Re-scan the project" or `/first-run`                        | Manual refresh of project-overview (auto-fires when `stack.md` is missing)                            |
 | `repo-topology`                   | "Detect the topology"                        | Manual topology re-detection (auto-fires during first-run)                            |
 
 ---

@@ -1,13 +1,13 @@
 # Project Overview — Stack
 > Loaded by every agent on every task.
-> Populated by first-run analysis. Contains [XXX] until then.
+> A template. First-run analysis writes the project's copy.
 
 ## Project name
-[XXX]
+<name>
 
 ## Repo state
-- [XXX]-be: [new / partial / mature] — [N source files, M tests, CI: yes/no]
-- [XXX]-fe: [new / partial / mature] — [N source files, M tests, CI: yes/no]
+- <name>-be: [new / partial / mature] — [N source files, M tests, CI: yes/no]
+- <name>-fe: [new / partial / mature] — [N source files, M tests, CI: yes/no]
 
 ## Backend stack
 - **Language:** [detected]
@@ -50,5 +50,5 @@
 ## 3rd party integrations
 [Detected external services, APIs, or SDKs]
 
-## Project documentation location
-[e.g. docs/, README.md, wiki]
+## Project skills and docs
+- [path from the repo root] — [when to read it]
