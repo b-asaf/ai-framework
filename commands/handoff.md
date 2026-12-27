@@ -1,5 +1,6 @@
 ---
 description: Compact the current session — save a handoff document and append to session-summary.md. Use when the session is getting long or before switching context.
+agent: build
 ---
 
 Run the handoff procedure:

@@ -384,6 +384,7 @@ by name, in one place, so nothing manual gets lost in the automatic tables.
 | `/oversize`  | Approve a branch that is over the line limit, as one PR or split (only you can declare it)           |
 | `/review`    | Full post-implementation pipeline on the current branch — code-reviewer, qa, gatekeeper              |
 | `/first-run` | Manually re-run first-run analysis (project-overview is stale)                        |
+| `/retro`     | Propose fixes after a hard session, and record your answer to each review finding                    |
 | `/handoff`   | Compact the session — saves a handoff doc, appends to `docs/session-summary.md`                      |
 
 **Running `/quick` - the quick lane for a small change you decide is small:**
@@ -459,7 +460,7 @@ setup.py                    ← run once per machine: links the framework into y
 
 agents/                     ← 15 agent definitions (models are set in `execution/profiles/default.json`)
 skills/                     ← skill folders (most have a ## Quick reference section)
-commands/                   ← slash commands (/task, /quick, /oversize, /review, /first-run, /handoff)
+commands/                   ← slash commands (/task, /quick, /oversize, /review, /first-run, /retro, /handoff)
 hooks/                      ← git hooks (commit-msg and pre-push are one launcher over execution/verification/hook.py — copied into new repos via git init.templateDir; `python setup.py --install-hooks <repo>` installs them in an existing repo)
 scripts/                    ← helpers that run during a task, called by agents, hooks and gates (git-context.py, static-analysis.py, quick-lane-check.py, diff-size-check.py, build-verify.py, graph.py, open-draft-pr.py); linked into your tool config folders by setup.py
 tools/                      ← maintainer tooling, not linked into any tool: validate_framework.py, generate_routing.py, usage.py (run record report), check_names.py (names guard), and lib/ (shared code that the validator and the runner import)

@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **`/retro` proposes fixes from a session and records your answer to each review finding; the orchestrator is the default agent (DEC-057).** **After pulling:** restart OpenCode.
 - **A project's own skills and docs are used, and `[XXX]` is gone (DEC-056).** **For a project set up before:** run `/first-run` once.
 - **Lane steps live in the command files, and compact mode is no longer automatic (DEC-055).**
 - **`refactor-planner` is part of `architect` (DEC-054).**
