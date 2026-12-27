@@ -6,7 +6,7 @@
 {
   "version": "1.0",
   "workspace": {
-    "name": "[XXX]-Project",
+    "name": "<name>-Project",
     "is_multi_repo": true,
     "instructions": [
       "NEVER work directly on the 'main', 'master', 'develop' branch.",
@@ -58,7 +58,7 @@
 {
   "version": "1.0",
   "workspace": {
-    "name": "[XXX]-Project",
+    "name": "<name>-Project",
     "is_multi_repo": true,
     "instructions": [
       "NEVER work directly on the 'main', 'master', 'develop' branch.",

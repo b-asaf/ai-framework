@@ -18,7 +18,7 @@ The web path uses web fallbacks — it never touches native code.
 
 ## Project structure
 ```
-[XXX]-fe/
+<name>-fe/
 ├── src/plugins/          # JS plugin interfaces + web fallbacks
 ├── android/.../java/     # Kotlin/Java native implementations
 └── capacitor.config.ts

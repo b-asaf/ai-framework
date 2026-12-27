@@ -6,7 +6,7 @@ agent: orchestrator
 Start a new development task.
 
 Before Step 1, the orchestrator always checks `project-overview` for a
-first-run state (unpopulated or containing `[XXX]`). If triggered, first-run
+first-run state (`stack.md` missing or empty). If triggered, first-run
 analysis runs to completion, with developer confirmation at each checkpoint,
 before any task is accepted.
 

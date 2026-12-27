@@ -1,13 +1,13 @@
 ---
 name: first-run-analysis
-description: Loaded by the `/first-run` command and by the orchestrator when project-overview is empty or contains [XXX] (via AGENTS.md Check 1 and Rule 4). To refresh the project scan the developer uses `/first-run`, not this skill by name.
+description: Loaded by the `/first-run` command and by the orchestrator when stack.md is missing or empty (via AGENTS.md Check 1 and Rule 4). To refresh the project scan the developer uses `/first-run`, not this skill by name.
 ---
 
 ## Quick reference
 
-**7 steps in order:** topology detection → repo state → language/tool detection → zoom-out per repo → convention detection → refactoring-plan.md (if issues) → update all files (project-overview, CONTEXT.md, opencode.json, workflow-guide.md)
+**7 steps in order:** topology detection → repo state → language/tool detection → the project's own skills and docs → zoom-out per repo → convention detection → refactoring-plan.md (if issues) → update all files (project-overview, CONTEXT.md, opencode.json, workflow-guide.md)
 
-**Trigger:** `project-overview` contains `[XXX]` or is empty.
+**Trigger:** `project-overview/stack.md` is missing or empty.
 
 **Confirm with developer** at each decision point before proceeding.
 
@@ -36,6 +36,14 @@ Record in `project-overview` under `## Repo state`.
 
 Scan each repo. For detection signals: read `references/detection-tables.md` (Backend / Frontend sections).
 Record all findings in `project-overview`.
+
+## Step 3a — The project's own skills and docs (per repo)
+
+Look for skills (`.opencode/skills/`, `.claude/skills/`, `.agents/skills/`) and docs (`AGENTS.md`,
+`CLAUDE.md`, `.github/copilot-instructions.md`, `CONTRIBUTING.md`, `README.md`, `docs/`). Hidden folders
+do not show in a search: list them by path. Record each useful one in that repo's `stack.md` under
+`## Project skills and docs`, one line each: path from the repo root, then when to read it. Do not copy
+their content.
 
 ## Step 3b — Run zoom-out per repo
 
@@ -94,7 +102,8 @@ Review before starting feature work. No changes made automatically.
 
 ## Step 7 — Update all files
 
-- `project-overview` — populate all sections, replace all `[XXX]`. **Write the
+- `project-overview` — populate all sections with real values. **Write `stack.md` last**, after every
+  other file: its presence means first-run is complete. **Write the
   populated content to the project's own repo** (in `<generated folder>/project-overview/`,
   mirroring the `sub/` folder structure), **never to the shared ai-framework skills
   location.** The shared `skills/project-overview/` stays a generic, unpopulated
@@ -106,7 +115,7 @@ Review before starting feature work. No changes made automatically.
   through this install is now seeing that data instead of triggering its own first-run
   analysis. Reset it to the template state and escalate before proceeding.
 - **`CONTEXT.md`** — load `domain-model` skill, create with top 5-10 domain terms discovered
-- **`_opencode.json`** — replace `[XXX]`, apply topology changes (confirm with developer first)
+- **`_opencode.json`** — fill in the values, apply topology changes (confirm with developer first)
 - **`workflow-guide.md`** — append `## Project-specific notes` only if genuinely needed
 - **`.ai-framework.json`** — write to the root of **each individual repo** (not the shared framework install): `{"lint": "<cmd or empty string>", "format": "<cmd or empty string>", "test": "<cmd or empty string>"}` (optional: `coverage.minChangedLines`, a whole number from 0 to 100, default 90, 0 means no minimum, is the changed-line coverage minimum; write it only if the developer names a number), mirroring the Lint/Format/Test command fields you just wrote into that repo's `stack.md` (a field recorded as "none configured" is written as an empty string, and that stage is skipped). At least one of the three must be non-empty, because the pre-push gate blocks a repo with no command at all. This is what the `pre-push` git hook reads to run `build-verify` structurally — it must live inside the project's own repo, not the shared skills location, since the hook has no other way to find it. Commit it. The optional key `generatedDir` (a relative path made of letters, digits, spaces and `. _ - /`, with no `..`) moves the folder for generated files; write it only if the developer names a folder. The optional key `diffBaseBranch` (`origin/<branch>`) is written only as Step 3c says.
 

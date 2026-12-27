@@ -10,9 +10,9 @@
 
 ## Workspace layout
 ```
-[XXX]/
-├── [XXX]-be/    # [language] [framework] backend
-└── [XXX]-fe/    # [framework] frontend
+<name>/
+├── <name>-be/    # [language] [framework] backend
+└── <name>-fe/    # [framework] frontend
 ```
 
 ## CI/CD setup

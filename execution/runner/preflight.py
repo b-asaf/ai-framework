@@ -27,7 +27,6 @@ UNCHECKABLE_CONFIG_FILES = ("opencode.jsonc", ".opencode/opencode.jsonc")
 AGENT_DIRS = (".opencode/agents", ".opencode/agent")
 STACK_FILE = "project-overview/stack.md"
 FRAMEWORK_CONFIG = ".ai-framework.json"
-PLACEHOLDER = "[XXX]"
 HINT = "run the first-run analysis in the target project"
 
 
@@ -108,8 +107,6 @@ def _check_stack(target):
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, ValueError) as error:
         return [f"{stack} cannot be read: {error}"]
-    if PLACEHOLDER in text:
-        return [f"{stack} still contains {PLACEHOLDER}; {HINT} (F8)"]
     if not [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]:
         return [f"{stack} has no content beyond headings; {HINT} (F8)"]
     return []
