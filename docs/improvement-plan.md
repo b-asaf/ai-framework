@@ -214,13 +214,13 @@ Items 2 and 6 come before item 1 because the gatekeeper's work moves into them.
 | 1 | Remove the gatekeeper hop | | | | dropped: the soak kept the gatekeeper (one real catch, one miss), DEC-052 |
 | 2 | Finding IDs and a retry cap | DEC-052 | | | done except making `id` and `status` required, after real runs |
 | 3 | Diff-scoped static analysis | DEC-053 | | | built, without the ESLint ruleset |
-| 4 | Lane procedures out of `orchestrator.md` | | | | not started |
+| 4 | Lane procedures out of `orchestrator.md` | DEC-055 | | | built; orchestrator.md is about three quarters of its size, not the 60% aimed at |
 | 5 | Conditional `plan-reviewer` |  | | | deferred with step 3B.2 (DEC-051) |
 | 6 | Reviewer scope pass | DEC-052 | | | built; seeded over-engineered diff not yet tried |
 | 7 | Java/Spring pack and naming rules |  | | | dropped: the framework stays language-agnostic |
 | 8 | Intake brief | DEC-052 | | | built |
-| 9 | Fold `refactor-planner` | | | | not started |
-| 10 | One session per PR | | | | not started |
+| 9 | Fold `refactor-planner` | DEC-054 | | | built |
+| 10 | One session per PR | DEC-055 | | | built |
 | 11 | Skill surface and docs consolidation |  | | | done as far as wanted (DEC-049, DEC-050) |
 | 12 | Deliberate-fault check | DEC-052 | | | built |
 | 13 | Gemini family (optional extension) | | | | not started |

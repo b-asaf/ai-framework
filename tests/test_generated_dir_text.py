@@ -8,7 +8,6 @@ SCANNED = ("agents", "commands", "skills", "instructions")
 OLD_PATHS = ("docs/project-overview", "docs/refactoring-plan")
 WRITERS = (
     "commands/first-run.md",
-    "agents/refactor-planner.md",
     "skills/improve-codebase-architecture/SKILL.md",
 )
 

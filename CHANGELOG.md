@@ -9,6 +9,8 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **Lane steps live in the command files, and compact mode is no longer automatic (DEC-055).**
+- **`refactor-planner` is part of `architect` (DEC-054).**
 - **Static analysis judges only changed lines (DEC-053).** `--all` gives the old whole-file result.
 - **Review scope check, intake brief, deliberate-fault check and finding IDs (DEC-052).**
 - **The benchmarks run again when the production model is experimental:** the evaluation records are copied into the benchmark folder.

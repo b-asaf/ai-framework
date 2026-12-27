@@ -140,11 +140,6 @@
         "rule": "different-family"
       },
       {
-        "producer": "refactor-planner",
-        "validator": "plan-reviewer",
-        "rule": "different-family"
-      },
-      {
         "producer": "api",
         "validator": "code-reviewer",
         "rule": "different-family"

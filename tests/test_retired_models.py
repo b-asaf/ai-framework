@@ -20,7 +20,7 @@ class RetiredModels(unittest.TestCase):
 
     def test_the_decision_names_the_three_agents(self):
         text = self.read("docs/decisions/DEC-034-replace-retired-models.md")
-        for agent in ("`architect`", "`refactor-planner`", "`code-reviewer`"):
+        for agent in ("`architect`", "`code-reviewer`"):
             with self.subTest(agent=agent):
                 self.assertIn(agent, text)
 

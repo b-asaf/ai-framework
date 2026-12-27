@@ -436,7 +436,6 @@ Make sure your own working tree is clean first so nothing of yours leaks into th
 
 | Agent                     | Say                    | What it does                                                                                |
 | ------------------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
-| `refactor-planner`        | "Plan a refactor of X" | Safe incremental refactor plan before any code changes                                      |
 | `web-research-specialist` | "Search the web for X" | External research — Rule 12 means it never fires on its own, always needs your confirmation |
 
 **Skills you trigger:** see the [human-invoked skills table](#skills--you-trigger-human-invoked) — `excalidraw-sequence-diagram`, `improve-codebase-architecture`, `caveman`, `handoff`, `zoom-out`, `repo-topology`; for the first-run scan use the `/first-run` command (it loads `first-run-analysis`).
@@ -489,7 +488,7 @@ To change one, edit the profile, run `python tools/generate_routing.py`, then
 
 > **Validation rule:** model family is used for independence checks. The
 > implementation agents use Claude, while `code-reviewer` and `qa` use GPT;
-> `plan-reviewer` uses Claude because the architect/refactor-planner use GPT-6
+> `plan-reviewer` uses Claude because the architect uses GPT-6
 > Astra. Provider differences alone do not establish independence.
 
 > **Note:** lint/security scanning runs as Stage 1 of `code-reviewer`, avoiding
@@ -516,7 +515,6 @@ action from you — just open a project and start a task.
 | `qa`                                         | **Automatic**               | After code review passes                                                                  |
 | `gatekeeper`                                 | **Automatic**               | Final gate before every handoff                                                           |
 | `frontend-error-fixer`                       | **Automatic** (conditional) | Only when a frontend error is present                                                     |
-| `refactor-planner`                           | **You trigger**             | When you explicitly decide to plan a refactor                                             |
 | `web-research-specialist`                    | **You trigger**             | Rule 12 (isolated environment) — ask the orchestrator "search the web for X?" and confirm |
 
 ### Skills — always-load (fire on every task)
@@ -577,7 +575,6 @@ or by telling the orchestrator directly:
 | --------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `excalidraw-sequence-diagram`     | "Draw a sequence diagram for X"              | Creates Excalidraw JSON for service flows                                             |
 | `improve-codebase-architecture`   | "Review the architecture" or `/arch-review`  | Finds shallow-to-deep module opportunities                                            |
-| `refactor-planner` (agent)        | "Plan a refactor of X"                       | Safe incremental refactor plan before any code changes                                |
 | `web-research-specialist` (agent) | "Search the web for X"                       | External research — requires your explicit confirmation (Rule 12)                     |
 | `caveman`                         | "Be brief" / "caveman mode"                  | Compressed output — also fires automatically at budget threshold                      |
 | `handoff`                         | "Handoff" / `/handoff`                       | Session compact — also fires automatically at budget threshold                        |
