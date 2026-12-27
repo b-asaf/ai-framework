@@ -257,17 +257,12 @@ something changes the plan. Every update must state a concrete outcome:
 </rule>
 
 <rule id="14" name="context-budget-auto-triggers">
-Monitor session length. When either threshold is reached, auto-trigger both
-`caveman` and `handoff` before the next step — do not wait for the developer:
+A PR is the unit of a session: its state is on disk (the branch and the PR table). When a PR is opened
+and more remain, suggest a new session and offer `/handoff`.
 
-- Orchestrator has produced **more than 8 agent responses** this session, OR
-- Any single response exceeds **~3,000 tokens**
-
-Load `caveman` first (all subsequent output uses compressed mode).
-Then load `handoff` and produce the session compact before continuing.
-Announce to the developer:
-> "Context budget reached. Switching to compact mode and saving a handoff.
-> Continuing from: [one-line summary of current step]."
+Inside one PR, auto-trigger `handoff` only when the orchestrator has produced **more than 16 agent
+responses**, and announce it to the developer in one line. `caveman` is for the developer to ask for;
+never switch to it on your own.
 </rule>
 
 <rule id="15" name="named-work-item">

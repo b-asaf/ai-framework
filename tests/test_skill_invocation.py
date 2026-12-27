@@ -35,14 +35,10 @@ class SkillInvocation(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertTrue(frontmatter(f"skills/{name}/SKILL.md")["description"].startswith("User-invoked"))
 
-    def test_the_budget_skills_say_they_load_automatically(self):
-        for name in ("caveman", "handoff"):
-            with self.subTest(skill=name):
-                description = frontmatter(f"skills/{name}/SKILL.md")["description"]
-                self.assertNotIn("User-invoked", description)
-                self.assertIn("automatically", description)
-        rule = read("AGENTS.md")
-        self.assertIn("`caveman` and `handoff`", rule)
+    def test_only_handoff_loads_automatically(self):
+        self.assertIn("automatically", frontmatter("skills/handoff/SKILL.md")["description"])
+        self.assertNotIn("automatically", frontmatter("skills/caveman/SKILL.md")["description"])
+        self.assertIn("never switch to it on your own", read("AGENTS.md"))
 
     def test_first_run_has_one_entry_point_for_the_developer(self):
         description = frontmatter("skills/first-run-analysis/SKILL.md")["description"]

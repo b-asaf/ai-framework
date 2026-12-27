@@ -1,6 +1,6 @@
 ---
 name: caveman
-description: Ultra-compressed output mode — drops filler, keeps accuracy. Loaded when the developer asks for brevity or the session is getting slow, and automatically at the context budget threshold (AGENTS.md rule 14).
+description: Ultra-compressed output mode — drops filler, keeps accuracy. Loaded only when the developer asks for brevity.
 ---
 
 ## Quick reference

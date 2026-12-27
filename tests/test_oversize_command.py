@@ -10,7 +10,6 @@ sys.path.insert(0, str(REPO / "tools"))
 import validate_framework  # noqa: E402
 
 SECTION_START = "## Invoked via `/oversize`"
-SECTION_END = "## On every task"
 RULES = (
     "never offer it",
     "Never invent one",
@@ -25,27 +24,25 @@ class OversizeCommand(unittest.TestCase):
     def read(self, relative):
         return (REPO / relative).read_text(encoding="utf-8-sig")
 
-    def orchestrator_parts(self):
-        text = self.read("agents/orchestrator.md")
-        start, end = text.index(SECTION_START), text.index(SECTION_END)
-        self.assertLess(start, end)
-        return text[start:end], text[:start] + text[end:]
+    def parts(self):
+        text = self.read("commands/oversize.md")
+        return text[text.index(SECTION_START):], self.read("agents/orchestrator.md")
 
-    def test_the_command_points_at_the_orchestrator(self):
+    def test_the_command_runs_in_the_orchestrator(self):
         text = self.read("commands/oversize.md")
         self.assertIn("agent: orchestrator", text)
         self.assertIn("$ARGUMENTS", text)
         self.assertIn("Invoked via `/oversize`", text)
 
     def test_the_orchestrator_section_holds_the_rules(self):
-        section, _outside = self.orchestrator_parts()
+        section, _outside = self.parts()
         for rule in RULES:
             with self.subTest(rule=rule):
                 self.assertIn(rule, section)
 
     def test_only_the_oversize_section_names_the_command_or_the_line(self):
-        _section, outside = self.orchestrator_parts()
-        texts = {"agents/orchestrator.md (outside its section)": outside}
+        _section, outside = self.parts()
+        texts = {"agents/orchestrator.md": outside}
         for path in sorted((REPO / "agents").glob("*.md")):
             if path.name != "orchestrator.md":
                 texts[f"agents/{path.name}"] = path.read_text(encoding="utf-8-sig")

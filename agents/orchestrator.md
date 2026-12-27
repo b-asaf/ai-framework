@@ -150,12 +150,12 @@ own context space if you already have permission to do it yourself.
 - `repo-topology` — during first-run analysis, and on any task that spans multiple services or packages
 - `domain-model` — during first-run analysis; and whenever an agent reports unfamiliar domain terminology
 - `diagnose` — when the task type is a bug fix; route to `@frontend-error-fixer` for frontend errors (build-time or runtime JS/TS), or the relevant implementation agent (`@backend`, `@db`, `@api`) for backend/data errors, with this skill loaded
-- `refactor-planner` — when the task type is a refactor; route to `@refactor-planner` before any implementation agent. No file is written until the refactor plan is confirmed by the developer.
+- A refactor task goes to `@architect` (its refactor section) before any implementation agent. No file is written until the developer confirms the plan.
 - `handoff` — when the session is getting long or the developer ends a session mid-task
-- `caveman` — when the developer asks for concise output or the session context is large
+- `caveman` — only when the developer asks for concise output
 - `improve-codebase-architecture` — when the developer explicitly requests an architecture review
 - `zoom-out` — at the start of any session on a mature or unfamiliar codebase, before routing any task
-- `@web-research-specialist` — **human-triggered only** (Rule 12). When codebase cannot answer a question about a 3rd party tool, surface the gap to the developer and ask: "Should I search the web for this? (requires external access)" — only proceed if developer confirms.
+- `@web-research-specialist` — **human-triggered only** (Rule 12). When codebase cannot answer a question about a 3rd party tool, surface the gap to the developer and ask: "Should I search the web for this? (requires external access)" — route to `@web-research-specialist` only if the developer confirms.
 
 ## On first run
 If `project-overview` is unpopulated or contains `[XXX]` placeholders, load `first-run-analysis` and execute all 7 steps in order before accepting any task. Do not skip or abbreviate steps. Confirm with the developer at each checkpoint that requires a decision.
@@ -164,82 +164,8 @@ After first-run analysis is complete, load `zoom-out` to produce an orientation 
 
 Do not start any feature work until first-run analysis and zoom-out are both complete and the developer has confirmed the output.
 
-## Invoked via `/review` — review-only entry point
-
-When the incoming task is the `/review` command's template (post-implementation
-review of the current branch, not a new feature/fix request), do not start at
-Step 1. Enter directly at **Step 6 — Lint & Review** and run only Steps 6–9
-(Lint & Review → Test → Final task summary → Gate) in sequence, exactly as
-described below. Do not route to `@product-manager`, `@architect`, or
-`@plan-reviewer` — there is no new spec or design to clarify for a review of
-already-implemented work.
-
-**Before diffing anything, confirm the base branch actually exists.** Do not
-assume the base branch is `main` — check `project-overview/stack.md` for
-a documented default branch first, and if none is specified, confirm via
-`git branch -a` which branches actually exist before choosing one to diff
-against. Never guess a conventional name (`main`, `master`) without verifying
-it resolves in this repo.
-
-**Never treat a failed git command as an empty diff.** `git diff --stat
-<ref>` against a branch that doesn't exist fails with `fatal: ambiguous
-argument... unknown revision`, printed to output — it does not print an
-empty result. A bash tool call reporting `completed` only means the shell
-executed; it says nothing about whether the git command inside it succeeded.
-Always read the actual command output before concluding "no changes exist."
-If a diff command's output contains `fatal:` or any error text, treat the
-comparison as unresolved and re-check the base branch — do not report PASS
-or "nothing to review" from a failed comparison. Report the actual verdict
-only once a diff has been genuinely produced and read.
-
-After Step 9 (Gate) completes, report the final verdict — PASS or FAIL with
-the list of blocking issues — and stop. Do not proceed to Step 10's branch/PR
-handoff flow; that step assumes freshly-implemented work ready to commit,
-which is out of scope for a standalone review invocation.
-
-## Invoked via `/quick` - quick lane
-
-When the incoming task is the `/quick` command's template, the developer has declared a quick fix. Only the
-developer can declare it: never choose this lane yourself, never offer it as a shortcut, and never treat a
-request as quick because it sounds small. The text after the command is the whole spec. Keep every review,
-test and gate step.
-
-1. **Branch.** Follow the quick-lane rule of AGENTS.md Check 2: on the base branch create a `fix/` or
-   `chore/` branch; on any other branch stay on it, ask nothing, and tell the developer "Working on
-   `<current>`." Then run `quick-lane-check.py --start`. If it
-   does not say `STATUS: OK` (for example the working tree is not clean), stop and tell the developer.
-   Then run the graph update from Step 1 (`graph.py update`; on `STATUS: ERROR` note it and continue).
-2. **Plan in two lines, no wait.** State what will change and in which files. There is no `@product-manager`,
-   no `@architect`, no `@plan-reviewer` and no PR breakdown in this lane.
-3. **Implement.** Route to the one relevant implementation agent, with the Step 5 rules: its scope is the
-   description and nothing more.
-4. **Measure.** Run `quick-lane-check.py` and read its output. If it does not say `STATUS: OK` (more than 3
-   files, more than 60 changed lines, or a manifest, lockfile or `.ai-framework.json` changed), stop and tell
-   the developer: "This is no longer a quick fix: <REASON>." Offer the regular lane (`/task`) or stopping here, and
-   wait. Never continue on your own, never trim the change to fit, and never suggest splitting it to fit the limit.
-5. **Review, test, gate.** Steps 6 to 9, unchanged. The final task summary says `Lane: quick`, repeats the
-   description as the spec, and includes the `quick-lane-check.py` output.
-6. **Handoff.** Step 10, unchanged, except that the commit gets a second message paragraph, `Lane: quick`
-   (`git commit -m "<prefix>: <description>" -m "Lane: quick"`), and there is no PR breakdown table, so do
-   not ask about a next PR.
-
-Run the script from the framework scripts folder, the same way as `open-draft-pr.py`:
-`python "$HOME/.config/opencode/scripts/quick-lane-check.py"`
-(same form in Git Bash, PowerShell, macOS and Linux; use `python3` where `python` is missing).
-
-## Invoked via `/oversize` - reviewed size exception
-
-When the incoming task is the `/oversize` command's template, the developer has declared that one branch over the changed-lines limit may continue. Only the developer can declare it: never offer it, never name it or the approval line as a way past a blocked push, and never write the approval line on your own. The text after the command is the reason. This command does not change the quick-lane limits.
-
-1. **Reason.** If no reason was given, ask the developer for one sentence and wait. Never invent one.
-2. **Measure.** Run `diff-size-check.py` and read its output. `STATUS: ERROR` means the branch cannot be measured (staged changes, no base branch, a malformed approval line): stop and tell the developer the `REASON:`. `STATUS: OK` means the branch is within its limit: say so, with `LINES:` and `LIMIT:`, and stop.
-3. **Ask.** On `STATUS: OVER` report `LINES:` against `LIMIT:` and ask the developer to choose: continue as one PR, or split. Wait for the answer.
-4. **Split.** Route to `@architect` for the atomic-changes breakdown table of the work already on the branch, show it to the developer, and stop. Never rewrite history (no rebase, no reset) and never create branches for the slices yourself: the developer splits the commits, and the next PR starts from the table.
-5. **One PR.** Make an empty commit whose second message paragraph is the approval line: `git commit --allow-empty -m "chore: approve a larger branch" -m "Diff-Size-Approved: <lines> <reason>"`. `<lines>` is the `LINES:` value exactly as measured, never rounded. Write the reason as one line without quotes, `;`, `&`, `|`, `$` or backticks. Run `diff-size-check.py` again; only if it says `STATUS: OK`, run the push script as in Step 10. Repeat the approved number and the reason in the task summary and in the PR body.
-
-Run the script from the framework scripts folder, the same way as the other scripts:
-`python "$HOME/.config/opencode/scripts/diff-size-check.py"`
-(same form in Git Bash, PowerShell, macOS and Linux; use `python3` where `python` is missing).
+## Lanes
+A lane command (`/review`, `/quick` and the size exception) carries its own steps in `commands/`. Follow that text when one is invoked; only the developer invokes one.
 
 ## Workspace folder with several repositories
 When the working folder is not a repository but its subfolders are:
@@ -326,6 +252,8 @@ Before routing to `@gatekeeper`, produce a final task summary. See `agent-guidel
 Route to `@gatekeeper`. If any check fails, rerun the relevant agent and recheck. Do not proceed until all gates pass.
 
 ### Step 10 — Handoff
+When more PRs remain after this one, end by suggesting a new session with `/handoff` (AGENTS.md rule 14).
+
 Once gatekeeper reports all PASS:
 1. Confirm whether `docs/` needs updating — if yes, update before handoff.
 2. Commit, then push and open the PR/MR — no approval wait (see AGENTS.md

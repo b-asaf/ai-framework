@@ -32,10 +32,9 @@ class QuickLane(unittest.TestCase):
         self.assertIn("Invoked via `/quick`", text)
 
     def test_only_the_developer_can_declare_the_lane(self):
-        text = self.read("agents/orchestrator.md")
+        text = self.read("commands/quick.md")
         self.assertIn("never choose this lane yourself", text)
         self.assertIn("never trim the change to fit", text)
-        self.assertLess(text.index("## Invoked via `/quick`"), text.index("## On every task"))
 
     def test_the_orchestrator_may_run_the_measuring_script(self):
         bash = validate_framework.load_agent(REPO / "agents" / "orchestrator.md").permission["bash"]
