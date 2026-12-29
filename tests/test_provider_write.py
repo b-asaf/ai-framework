@@ -290,9 +290,11 @@ class AskBeforeEveryWrite(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(decide(rules, command), "ask")
 
-    def test_no_allow_line_names_the_write_script(self):
-        self.assertNotIn("allow", [line.split(": ")[-1].strip() for line in
-                                   self.read("opencode.json").splitlines() if "provider-write" in line and '"allow"' in line])
+    def test_only_the_phase_change_runs_without_asking(self):
+        allowed = [line for line in self.read("opencode.json").splitlines()
+                   if "provider-write" in line and '"allow"' in line]
+        self.assertEqual(len(allowed), 1)
+        self.assertIn("workitem set-state --id * --phase *", allowed[0])
         text = (REPO / "scripts" / "provider-access.py").read_text(encoding="utf-8")
         self.assertNotIn('"POST"', text)
 

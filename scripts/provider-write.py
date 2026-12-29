@@ -4,6 +4,7 @@
 Usage:
   python provider-write.py comment --pr <number or pull request URL> --text-file FILE [--dry-run] [--repo PATH] [--remote origin]
   python provider-write.py workitem set-state --id N --state NAME [--dry-run] [--repo PATH] [--remote origin]
+  python provider-write.py workitem set-state --id N --phase started|review  (forward only, never closes)
 set-state reads the work item's type, accepts only a state that the type lists (case does not matter) and changes
 System.State with one JSON Patch. --dry-run still reads, so it needs the token, but it sends nothing. A server that
 refuses the change (a blocked transition, a missing field, no permission) is reported with its own message.
@@ -208,6 +209,34 @@ def find_state(states, wanted):
     return None
 
 
+def state_categories(session, type_name):
+    """{state name: category} of a work item type, in the order the server lists them."""
+    url = f"{pa.quote_part(session.project)}/_apis/wit/workitemtypes/{pa.quote_part(type_name)}"
+    _, data = session.get(url)
+    states = data.get("states") if isinstance(data, dict) else None
+    return {s["name"]: s.get("category") for s in states or [] if isinstance(s, dict) and "name" in s}
+
+
+def started_state(categories, current):
+    if categories.get(current) != "Proposed":
+        return current
+    return next((n for n, c in categories.items() if c == "InProgress"), current)
+
+
+def review_state(categories, current):
+    if categories.get(current) not in ("Proposed", "InProgress"):
+        return current
+    named = [n for n, c in categories.items() if c in ("InProgress", "Resolved") and "review" in n.casefold()]
+    resolved = [n for n, c in categories.items() if c == "Resolved"]
+    return (named + resolved + [current])[0]
+
+
+def phase_state(categories, current, phase):
+    """The state for a phase of the work. It only moves forward, and never to a closed or removed state."""
+    pick = started_state if phase == "started" else review_state
+    return pick(categories, current)
+
+
 def state_patch(name):
     return [{"op": "add", "path": "/fields/System.State", "value": name}]
 
@@ -248,13 +277,16 @@ def run_set_state(args, env):
     module = pa.load_provider_module()
     session = pa.open_ado_session(module, args.repo, None, args.remote, env)
     host = session.target["host"]
-    if session.token in args.state:
+    if args.state and session.token in args.state:
         raise WriteError("ERROR", "the state text contains the token; nothing was sent", "ado", host)
     type_name, current, states = read_item(session, args.id)
-    name = choose_state(type_name, states, args.state, host)
+    if args.phase:
+        name = phase_state(state_categories(session, type_name), current, args.phase)
+    else:
+        name = choose_state(type_name, states, args.state, host)
     head = ["PROVIDER: ado", f"HOST: {host}", f"WORK_ITEM: {args.id}", f"TYPE: {type_name}", f"STATE_BEFORE: {current}"]
     if name == current:
-        return ["STATUS: UNCHANGED"] + head + ["NOTE: the work item already has this state; nothing was sent"]
+        return ["STATUS: UNCHANGED"] + head + ["NOTE: there is nothing to change; nothing was sent"]
     url = f"{session.root}/{pa.quote_part(session.project)}/_apis/wit/workitems/{args.id}?api-version={session.version}"
     if args.dry_run:
         return ["STATUS: DRY_RUN"] + head + [f"NEW_STATE: {name}", f"ENDPOINT: {url.split('?')[0]}", "NOTE: nothing was sent"]
@@ -290,7 +322,9 @@ def parse(argv):
     item = commands.add_parser("workitem", parents=[common])
     item.add_argument("action", choices=["set-state"])
     item.add_argument("--id", type=int, required=True)
-    item.add_argument("--state", required=True)
+    target = item.add_mutually_exclusive_group(required=True)
+    target.add_argument("--state")
+    target.add_argument("--phase", choices=["started", "review"])
     return parser.parse_args(argv)
 
 
