@@ -155,6 +155,7 @@ def make_row(model, case, repeat, outcome, error, violation):
         "valid": score.valid,
         "verdict": score.verdict,
         "blocking": score.blocking,
+        "blocking_findings": _blocking(outcome.report if outcome else None),
         "detected": score.detected,
         "line_basis": score.line_basis,
         "false_positive": score.false_positive,
