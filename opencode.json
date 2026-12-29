@@ -59,6 +59,10 @@
       "* > *": "deny",
       "*>>*": "deny"
     },
+    "glob": {
+      "*": "allow",
+      "*stack.md*": "deny"
+    },
     "read": {
       "*": "allow",
       "*.env": "deny",

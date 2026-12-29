@@ -23,7 +23,8 @@ Ask what went wrong, then read the session for struggles: long searches, repeate
 corrections by the developer, denied or expensive commands. Each proposal cites the moment it
 comes from; drop any that cannot. Use the first fix type that works:
 
-1. An automated check (test, lint rule, hook). Look for an existing one that is not connected first.
+1. An automated check (test, lint rule, hook, permission rule in `opencode.json`). Look for an existing
+   one that is not connected first. A written rule that was skipped needs a check, not stronger wording.
 2. A reviewer rule, only for a judgement call that no check can make.
 3. A pointer to the right file, from a file the agent already reads.
 4. Deleting an instruction that changed nothing.
