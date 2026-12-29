@@ -68,6 +68,7 @@ Load only the skills relevant to the files actually changed in this diff:
 - `code-standards/references/error-handling.md` — any file with new error paths, try/catch, or null handling
 - `code-standards/references/tests.md` — only when test files are in the diff
 - `code-standards/references/security.md` — only when the diff touches auth, user input, persistence, or external APIs
+- `code-standards/references/performance.md` — only when the diff touches data access, loops over data, or list endpoints
 - `readability-cognitive-load` — any changed function body
 - `documentation` — only when the diff may require docs updates
 
