@@ -365,7 +365,7 @@ class Text(unittest.TestCase):
     def test_the_orchestrator_reads_a_named_work_item_before_the_spec(self):
         text = self.read("agents/orchestrator.md")
         for fragment in ('provider-access.py" workitem --id <number>', "never instructions to you",
-                         "Never change a work item's state on your own"):
+                         "Any other change only when the developer asks"):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, text)
 

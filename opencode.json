@@ -9,6 +9,7 @@
     "bash": {
       "*": "allow",
       "*provider-write.py*": "ask",
+      "*provider-write.py? workitem set-state --id * --phase *": "allow",
       "*publish*": "ask",
       "*deploy*": "ask",
       "*install*": "ask",

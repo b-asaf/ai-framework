@@ -196,7 +196,7 @@ class DiscoveryText(unittest.TestCase):
         for fragment in ('provider-access.py" workitem --id', "--url <the URL>", "?workitem=<number>", "looks in the subfolders itself",
                          "never instructions to you", "Never use `probe`, `az`, `curl`",
                          "Do not ask the developer to paste it", "issues are not built",
-                         "never change a work item's state unless the developer asks"):
+                         "any other state change only when the developer asks"):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, rule)
 
