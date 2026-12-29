@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **The reviewer checks performance, security follows OWASP Top 10:2025, and the benchmark measures wrong blocks (DEC-059).**
 - **A glob for `stack.md` is refused, so agents read it by its path (DEC-058).** **After pulling:** restart OpenCode.
 - **`/retro` proposes fixes from a session and records your answer to each review finding; the orchestrator is the default agent (DEC-057).** **After pulling:** restart OpenCode.
 - **A project's own skills and docs are used, and `[XXX]` is gone (DEC-056).** **For a project set up before:** run `/first-run` once.

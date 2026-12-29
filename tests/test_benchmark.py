@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -416,6 +417,15 @@ class Main(unittest.TestCase):
         code, _, err = self.call(["--summarize", str(path)])
         self.assertEqual(code, 2)
         self.assertIn("no results", err)
+
+
+class BlockingTextIsKept(unittest.TestCase):
+    def test_a_row_keeps_what_a_blocked_run_said(self):
+        finding = {"severity": "BLOCKING", "category": "tests", "message": "why it blocked", "file": "a.ts", "line": 1}
+        report = {"verdict": "REQUEST CHANGES", "findings": [finding, dict(finding, severity="NON-BLOCKING")]}
+        outcome = SimpleNamespace(report=report, record=None, slept=False)
+        row = benchmark.make_row("m", bench_cases.get_case("clean-guard-with-test"), 1, outcome, None, False)
+        self.assertEqual(row["blocking_findings"], [finding])
 
 
 if __name__ == "__main__":

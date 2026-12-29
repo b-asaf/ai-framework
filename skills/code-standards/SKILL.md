@@ -22,6 +22,7 @@ Each dimension is defined in detail in its own file. Read the relevant ones base
 | `references/error-handling.md` | Writing or reviewing error paths, null handling, exceptions |
 | `references/tests.md` | Writing or reviewing test files |
 | `references/security.md` | Writing or reviewing code that handles external input, auth, or persistence |
+| `references/performance.md` | Writing or reviewing data access, loops over data, or list endpoints |
 | `readability-cognitive-load` | Every implementation and review task |
 | `static-code-analysis` | Before any code review begins (precheck gate) |
 
