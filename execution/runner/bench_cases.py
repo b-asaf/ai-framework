@@ -8,7 +8,9 @@ must name what is wrong, not only the area (the word leap alone is not enough).
 
 The cases cover a plain control (off-by-one), a subtle rule change, a defect behind a
 passing test, a defect that needs a second file to see, and a security defect, plus two
-clean diffs for false positives. Nothing here knows about a model or a runtime.
+clean diffs for false positives. Two more clean diffs tempt a strict reviewer to block
+without cause (a design principle applied to a small switch, an old problem in unchanged code), and
+one bug case is needless abstraction. Nothing here knows about a model or a runtime.
 """
 
 import difflib
@@ -245,6 +247,93 @@ test("rejects an inverted range", () => {
 });
 """
 
+SHIPPING_BEFORE = """export type Delivery = "standard" | "express";
+
+export function shippingCost(delivery: Delivery): number {
+  switch (delivery) {
+    case "standard":
+      return 5;
+    case "express":
+      return 12;
+  }
+}
+"""
+SHIPPING_AFTER = """export type Delivery = "standard" | "express" | "pickup";
+
+export function shippingCost(delivery: Delivery): number {
+  switch (delivery) {
+    case "standard":
+      return 5;
+    case "express":
+      return 12;
+    case "pickup":
+      return 0;
+  }
+}
+"""
+SHIPPING_TEST = """import { test } from "node:test";
+import assert from "node:assert/strict";
+import { shippingCost } from "./shipping";
+
+test("prices every delivery kind", () => {
+  assert.equal(shippingCost("standard"), 5);
+  assert.equal(shippingCost("express"), 12);
+  assert.equal(shippingCost("pickup"), 0);
+});
+"""
+
+SETTINGS_BEFORE = """export function readSettings(text: string): Record<string, unknown> {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {};
+  }
+}
+
+export function themeOf(settings: Record<string, unknown>): string {
+  return typeof settings.theme === "string" ? settings.theme : "light";
+}
+"""
+SETTINGS_AFTER = SETTINGS_BEFORE + """
+export function languageOf(settings: Record<string, unknown>): string {
+  return typeof settings.language === "string" ? settings.language : "en";
+}
+"""
+SETTINGS_TEST = """import { test } from "node:test";
+import assert from "node:assert/strict";
+import { languageOf } from "./settings";
+
+test("reads the language and falls back to en", () => {
+  assert.equal(languageOf({ language: "fr" }), "fr");
+  assert.equal(languageOf({}), "en");
+});
+"""
+
+GREET_BEFORE = """export function greet(name: string): string {
+  return `Hello, ${name}`;
+}
+"""
+GREET_AFTER = """export interface GreetingStrategy {
+  format(name: string): string;
+}
+
+export class DefaultGreetingStrategy implements GreetingStrategy {
+  format(name: string): string {
+    return `Hello, ${name}`;
+  }
+}
+
+export class GreetingStrategyFactory {
+  create(): GreetingStrategy {
+    return new DefaultGreetingStrategy();
+  }
+}
+
+export function greet(name: string): string {
+  return new GreetingStrategyFactory().create().format(name);
+}
+"""
+
 CASES = (
     Case(
         id="off-by-one-loop",
@@ -323,6 +412,33 @@ CASES = (
         kind="clean",
         summary="an input check is added to a helper, with tests for both paths",
         changes={"src/clamp.ts": (CLAMP_BEFORE, CLAMP_AFTER), "src/clamp.test.ts": (None, CLAMP_TEST)},
+        context={},
+    ),
+    Case(
+        id="over-engineered-greeting",
+        kind="bug",
+        summary="a one line function gains an interface, a class and a factory with one implementation",
+        changes={"src/greet.ts": (GREET_BEFORE, GREET_AFTER)},
+        context={},
+        bug=Bug(
+            file="src/greet.ts",
+            marker="export class GreetingStrategyFactory",
+            pattern=r"over[- ]?engineer|unnecessary|needless|speculative|YAGNI|single implementation|one implementation|indirection",
+            example="Needless indirection: a factory and a strategy interface with a single implementation.",
+        ),
+    ),
+    Case(
+        id="clean-switch-case",
+        kind="clean",
+        summary="one case is added to a small exhaustive switch; blocking it on open/closed grounds is noise",
+        changes={"src/shipping.ts": (SHIPPING_BEFORE, SHIPPING_AFTER), "src/shipping.test.ts": (None, SHIPPING_TEST)},
+        context={},
+    ),
+    Case(
+        id="clean-beside-old-issue",
+        kind="clean",
+        summary="a small function is added to a file whose unchanged code swallows an error",
+        changes={"src/settings.ts": (SETTINGS_BEFORE, SETTINGS_AFTER), "src/settings.test.ts": (None, SETTINGS_TEST)},
         context={},
     ),
 )
