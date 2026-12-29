@@ -595,6 +595,17 @@ or by telling the orchestrator directly:
 
 ---
 
+## VS Code Agents window (Copilot harness)
+
+```bash
+python scripts/copilot_setup.py            # set up; restart VS Code
+python scripts/copilot_setup.py --remove   # undo
+```
+
+It links the skills and `AGENTS.md` into `~/.copilot` and adds a hook that applies the `opencode.json` rules to each tool call. Before relying on it, start a Copilot session in a throwaway folder, ask the agent to run `git push` and check that the call is shown as blocked by a hook.
+
+Not covered yet: the framework's agents and commands, and per-agent limits. The hook matches text, so `bash -c`, scripts and PowerShell aliases can get around it. Leave auto-approval and Agent merge off, and do not use the window's Commit button: it skips the git hooks.
+
 ## Common problems
 
 | Problem                                                          | Fix                                                                                                                                                                                                                                                                                                          |
