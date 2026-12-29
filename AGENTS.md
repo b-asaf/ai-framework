@@ -93,7 +93,8 @@ open the PR/MR automatically. Do not stop for approval first.
 2. Load the `pr-provider` skill and run its script (`scripts/open-draft-pr.py`).
    The script — not you — detects the provider (GitHub, GitLab, Azure DevOps),
    pushes the branch, and opens the PR/MR as a draft. Do **not** run `git push`,
-   `curl`, or any provider CLI yourself; the script is the only push path.
+   `curl`, or any provider CLI yourself; the script is the only push path. Never use an editor's own commit,
+   pull request or merge buttons or built-in skills (VS Code has them): they skip these rules.
 3. The PR/MR is **always** opened in draft mode. Never open it
    ready-for-review automatically — that stays a manual developer action.
 4. Report from the script's `STATUS:` line and exit code, not from assumption.
