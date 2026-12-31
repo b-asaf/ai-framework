@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **Xray runs in the gatekeeper, only for a project that sets `xray.url` and `xray.watches`; otherwise it is waived (DEC-062).** **After pulling:** restart OpenCode.
 - **The orchestrator moves a named Azure DevOps work item when work starts and when the draft PR opens (DEC-061).** **After pulling:** restart OpenCode.
 - **The reviewer checks performance, security follows OWASP Top 10:2025, and the benchmark measures wrong blocks (DEC-059).**
 - **A glob for `stack.md` is refused, so agents read it by its path (DEC-058).** **After pulling:** restart OpenCode.

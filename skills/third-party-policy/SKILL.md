@@ -40,8 +40,7 @@ Do you approve this change?
 ```
 
 **Before requesting approval, always check for known vulnerabilities:**
-- Run `jf audit` on the proposed package/version if Xray is configured
-- If Xray is not configured, check the CVE databases manually (NVD, OSS Index)
+- Check the CVE databases (NVD, OSS Index); the gatekeeper runs Xray later (`xray-scanning`), so write `Xray scan: NOT RUN`
 - If any CVSS >= 8 vulnerability is found in the proposed version, do not request approval for that version — propose the next clean version instead
 - If no clean version exists, flag this explicitly and present the developer with the options
 

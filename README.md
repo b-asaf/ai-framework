@@ -14,6 +14,83 @@ Install once. Open any project folder. Framework is active.
 
 ---
 
+## Start here
+
+| Must know | Deeper knowledge |
+| --- | --- |
+| [Rules to know first](#rules-to-know-first) | [How tool selection works](#how-tool-selection-works) |
+| [Install](#install) | [Is it working? 6 steps](#is-it-working--6-steps) |
+| [Where configuration lives](#where-configuration-lives) | [Repo structure](#repo-structure) |
+| [Project or framework: which wins](#project-or-framework-which-wins) | [Agent and skill trigger reference](#agent-and-skill-trigger-reference) |
+| [Everything you can trigger manually](#everything-you-can-trigger-manually) | [Common problems](#common-problems) |
+
+## Rules to know first
+
+> [!IMPORTANT]
+> Merging, force-pushing and marking a PR ready for review are always yours.
+
+> [!WARNING]
+> Never put a token in a project file or a chat. At a permission prompt prefer **Allow once**: "Allow always" lasts until restart and overrides blocks.
+
+> [!TIP]
+> Restart OpenCode after `git pull`. Keep the framework folder on `main`: your tools run whatever is checked out there.
+
+> [!NOTE]
+> The VS Code **Agents window** is not supported: none of the framework's permission rules apply there.
+
+## Where configuration lives
+
+**On your machine (the user), for every project:**
+
+| Location | What it holds |
+| --- | --- |
+| `~/.config/opencode/` | Links to the framework: `opencode.json` (permissions), `AGENTS.md`, agents, skills, commands |
+| `~/.config/opencode/opencode.jsonc` | Machine-only settings, such as the Git Bash path on Windows |
+| `GITHUB_TOKEN`, `ADO_PAT` environment variables | Tokens for pull requests and work items |
+| JFrog CLI configuration (`jf c add`) | JFrog server and access token |
+
+**In each project repository:**
+
+| Location | What it holds |
+| --- | --- |
+| `.ai-framework.json` | The project's settings, below |
+| `.ai-framework/` | Generated files; `project-overview/stack.md` lists the stack and the project's own skills and docs |
+
+<details>
+<summary>Every <code>.ai-framework.json</code> setting</summary>
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `lint`, `format`, `test` | Commands run before a push; at least one is needed | written by first-run |
+| `coverage.minChangedLines` | Minimum coverage of changed lines; 0 means none | 90 |
+| `maxDiffLines` | Size limit of a branch | 400 |
+| `reviewCycles` | Fixes of one finding before the orchestrator asks you | 2 |
+| `diffBaseBranch` | The branch changes are compared with | written by first-run when needed |
+| `generatedDir` | Folder for generated files | `.ai-framework` |
+| `xray.url`, `xray.watches` | Xray scan; waived while either is empty | not set |
+
+```json
+{
+  "lint": "npm run lint",
+  "format": "npm run format",
+  "test": "npm test",
+  "xray": { "url": "", "watches": [] }
+}
+```
+
+</details>
+
+## Project or framework: which wins
+
+| Topic | Wins |
+| --- | --- |
+| Code style, patterns, architecture | **Your project's** skills and docs |
+| Permissions, git, secrets | **The framework** |
+
+Both are used together. To add yours, put the skill or doc in the project repository and run `/first-run` again: it lists them under `## Project skills and docs` in `stack.md`.
+
+---
+
 ## Supported tools
 
 | Tool                                   | How it's wired                                        |
@@ -28,6 +105,9 @@ Install once. Open any project folder. Framework is active.
 ---
 
 ## How tool selection works
+
+<details>
+<summary>How setup detects and wires each tool</summary>
 
 `setup.py` never asks you to choose a tool. It detects what's installed on your
 machine and wires all of them simultaneously. Opening a project in OpenCode,
@@ -76,6 +156,8 @@ slash commands (`/task`, `/review`), and lifecycle hooks. Claude Code supports
 most of these too. VS Code Copilot and IntelliJ support instructions only —
 no per-agent models, no slash commands, no hooks. For the full framework
 capability, use OpenCode or Claude Code.
+
+</details>
 
 ---
 
@@ -206,6 +288,9 @@ git mv docs/refactoring-plan.md .ai-framework/refactoring-plan.md   # only if th
 
 ## Install AI tools
 
+<details>
+<summary>Install commands for OpenCode, Copilot, Claude Code, Gemini and Codex</summary>
+
 Install whichever tools you want. Re-run `python setup.py` after installing
 any new tool — it will detect and wire it automatically.
 
@@ -256,6 +341,8 @@ powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1
 
 Requires ChatGPT Plus/Pro or an OpenAI API key.
 
+</details>
+
 ---
 
 ## Versioning and branches
@@ -284,6 +371,9 @@ Symlinks update automatically — no need to re-run setup after pulling.
 ---
 
 ## Is it working? — 6 steps
+
+<details>
+<summary>Six checks to run after setup</summary>
 
 Run these after setup to confirm the framework is active. (These are
 independent verification steps for confirming your *install* — not the
@@ -351,6 +441,8 @@ Then try pushing a commit that deliberately fails lint (or temporarily set `"tes
 ✅ Pass: the push is blocked with `ERROR: build-verify failed - push blocked.`, independent of whether any agent is even running.
 ❌ Fail: the push succeeds — `.git/hooks/pre-push` is stale. Run `python <ai-framework>/setup.py --install-hooks <project>` (an existing hook is saved as `.bak`).
 
+</details>
+
 ---
 
 ## Working with it
@@ -415,6 +507,14 @@ A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change
 
 **Git host access:** `first-run` runs `scripts/provider-access.py check` for each repository. It finds the provider (GitHub, GitLab, Azure DevOps) from the `origin` remote, or from a URL you put in the prompt (only the remote's host or `github.com`, `dev.azure.com`, `*.visualstudio.com` and `gitlab.com` are accepted), reads your token from an environment variable (`GITHUB_TOKEN` or `GH_TOKEN`; `ADO_PAT` or `AZURE_DEVOPS_EXT_PAT`; `GITLAB_TOKEN`) and makes one read-only call to prove it works. It never prints the token and never asks for it in the chat: if the variable is missing, first-run tells you its name, the scopes to give the token and how to set it in your own terminal, and you restart OpenCode. The check writes nothing on the git host. Commenting on another pull request is a separate script, `scripts/provider-write.py comment`, that always asks you first (OpenCode prompts before it runs): the text is a file, `--dry-run` shows it without sending anything, and today it works for Azure DevOps only. The same holds for work items: `scripts/provider-access.py workitem --id N` reads the title, description and acceptance criteria of one item (no prompt; people and comments are not printed), and `scripts/provider-write.py workitem set-state` changes its state only after you approve the prompt, and only to a state that the item's own type has. When your prompt names a work item, the orchestrator reads it before the spec.
 
+**Xray scan (optional):** add to the project's `.ai-framework.json`, then run `jf c add` once on your machine for the same url:
+
+```json
+"xray": { "url": "https://<company>.jfrog.io", "watches": ["<watch name>"] }
+```
+
+The gatekeeper scans when a PR changes dependencies. With any field empty or missing the scan is waived. Once both are filled, a scan that cannot run fails the gate.
+
 **Running `/retro` - learning from a session:**
 
 It is manual: no hook or agent runs it, so run it at the end of a session that was harder than it should have been, or after a review whose findings you want recorded. Type `/retro` in that session. It runs as `build`.
@@ -461,6 +561,9 @@ Make sure your own working tree is clean first so nothing of yours leaks into th
 
 ## Repo structure
 
+<details>
+<summary>Folder by folder</summary>
+
 ```
 AGENTS.md                   ← behavior rules (14 rules, XML-tagged) — every tool reads this
 opencode.json               ← OpenCode global config (permission rules; models come from `execution/routing.json`)
@@ -505,9 +608,14 @@ To change one, edit the profile, run `python tools/generate_routing.py`, then
 > **Note:** lint/security scanning runs as Stage 1 of `code-reviewer`, avoiding
 > a separate linter agent and an additional LLM hop.
 
+</details>
+
 ---
 
 ## Agent and skill trigger reference
+
+<details>
+<summary>Which agents and skills fire, and when</summary>
 
 Understanding what fires automatically vs what you control is important for working
 with the framework efficiently. Everything listed as automatic happens without any
@@ -564,7 +672,7 @@ action from you — just open a project and start a task.
 | `readability-cognitive-load` | Any implementation or review task                                                                                                                                                        |
 | `linting-tools`              | code-reviewer                                                                                                                            |
 | `testing-strategy`           | qa                                                                                                                                       |
-| `xray-scanning`              | code-reviewer                                                                                                                            |
+| `xray-scanning`              | gatekeeper                                                                                                                               |
 
 ### Skills — auto-triggered by context budget (Rule 14)
 
@@ -593,9 +701,16 @@ or by telling the orchestrator directly:
 | `first-run-analysis`              | "Re-scan the project" or `/first-run`                        | Manual refresh of project-overview (auto-fires when `stack.md` is missing)                            |
 | `repo-topology`                   | "Detect the topology"                        | Manual topology re-detection (auto-fires during first-run)                            |
 
+</details>
+
 ---
 
 ## Common problems
+
+Open the group that matches what you see.
+
+<details>
+<summary>Permissions and commands</summary>
 
 | Problem                                                          | Fix                                                                                                                                                                                                                                                                                                          |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -604,11 +719,29 @@ or by telling the orchestrator directly:
 | On Windows, `--verify` says OpenCode does not use Git Bash | Run `python setup.py`, then restart OpenCode. With PowerShell some commands run unchecked (DEC-044) |
 | `lizard`, `jscpd` or `graphify` is missing | Run `python setup.py --verify`; it names the missing tool and how to install it |
 | `python: command not found`                                      | Try `python3 setup.py` instead                                                                                                                                                                                                                                                                               |
+
+</details>
+
+<details>
+<summary>Push and pull requests</summary>
+
+| Problem                                                          | Fix                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Draft PR/MR didn't open automatically (push succeeded)           | Read the script's `STATUS:`/`REASON:` lines. GitHub needs `$env:GITHUB_TOKEN`, Azure DevOps needs `$env:ADO_PAT` (GitLab needs neither). Self-hosted host not recognized? Run once per repo: `git config ai-framework.provider <github\|gitlab\|ado>`. Without a token the branch is still pushed and you get a direct link to open the PR/MR yourself — see the `pr-provider` skill |
+
+</details>
+
+<details>
+<summary>Setup, updates and tools that do not pick up the framework</summary>
+
+| Problem                                                          | Fix                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `WinError 1314` / `Permission denied` on file symlinks (Windows) | Setup doesn't need admin rights or Developer Mode — it auto-falls back to copying those files instead. This just means they won't auto-update on `git pull`; re-run `python setup.py` after pulling, or ask IT to enable Developer Mode (`Settings → System → For developers`) for live-linked files instead |
 | After `git pull` files seem stale (Windows copy mode)            | Re-run `python setup.py` — copies don't auto-update like symlinks. Run `python setup.py --verify` anytime to check without changing anything                                                                                                                                                                 |
-| Draft PR/MR didn't open automatically (push succeeded)           | Read the script's `STATUS:`/`REASON:` lines. GitHub needs `$env:GITHUB_TOKEN`, Azure DevOps needs `$env:ADO_PAT` (GitLab needs neither). Self-hosted host not recognized? Run once per repo: `git config ai-framework.provider <github\|gitlab\|ado>`. Without a token the branch is still pushed and you get a direct link to open the PR/MR yourself — see the `pr-provider` skill |
 | Not sure what still needs attention                              | Run `python setup.py --verify` — prints a read-only "Action required" summary, nothing is changed                                                                                                                                                                                                            |
 | Tool shows "not found" but is installed                          | Restart your terminal (PATH needs to refresh), then re-run setup                                                                                                                                                                                                                                             |
 | VS Code Copilot has no instructions                              | Re-run `python setup.py` — it updates `settings.json` automatically                                                                                                                                                                                                                                          |
 | Skills not loading                                               | Verify `~/.config/opencode/skills` or `~/.claude/skills` exists                                                                                                                                                                                                                                              |
 | Git hooks not firing                                             | Run `python <ai-framework>/setup.py --install-hooks <repo>` (git init never overwrites an existing hook)                                                                                                                                                                                                                                                   |
+
+</details>

@@ -100,7 +100,7 @@ Run whole-file tools, but enforce thresholds only for findings that intersect th
 
 ## Usage by agent
 
-**`@code-reviewer`:** Runs static analysis as step 3 of its Stage 1 lint/scan run order (after formatter and linter, before SonarQube and Xray). Reports results in the lint report.
+**`@code-reviewer`:** Runs static analysis as step 3 of its Stage 1 lint/scan run order (after formatter and linter, before SonarQube). Reports results in the lint report.
 
 **`@code-reviewer`:** Runs static analysis as a **precheck before reading any code**. If static analysis fails or cannot run on the changed paths, issue an immediate rejection without reading the implementation. Do not inspect implementation details until this check passes.
 
