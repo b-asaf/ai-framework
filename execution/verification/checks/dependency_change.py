@@ -28,6 +28,7 @@ short-circuits to an empty result with zero git calls.
 """
 
 import fnmatch
+import json
 import posixpath
 
 from ..git_runner import run_git as _run_git
@@ -149,6 +150,36 @@ def read_changed_paths(old_sha, new_sha, base=None, *, run_git=run_git):
     if parts and parts[-1] == "":
         parts = parts[:-1]
     return [path for path in parts if path]
+
+
+# npm runs these scripts by itself on install, so a change to one still needs approval.
+_INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
+
+
+def _without_own_scripts(text):
+    data = json.loads(text)
+    scripts = data.get("scripts") or {}
+    data["scripts"] = {name: scripts[name] for name in _INSTALL_SCRIPTS if name in scripts}
+    return data
+
+
+def _only_scripts_changed(path, start, end, run_git):
+    """True when a package.json differs only in scripts a developer runs. Anything unreadable is False."""
+    try:
+        before, after = (_without_own_scripts(run_git(["show", f"{rev}:{path}"])) for rev in (start, end))
+    except (DependencyChangeError, ValueError, AttributeError, TypeError):
+        return False
+    return before == after
+
+
+def dependency_paths(paths, old_sha, new_sha, base=None, *, run_git=run_git):
+    """`paths` without the package.json files that change no dependency (DEC-063)."""
+    named = [p for p in paths if posixpath.basename(p).lower() == "package.json"]
+    if not named:
+        return paths
+    start, end = commit_range(old_sha, new_sha, base, run_git=run_git).split("..")
+    harmless = {p for p in named if _only_scripts_changed(p, start, end, run_git)}
+    return [p for p in paths if p not in harmless]
 
 
 def read_commit_messages(old_sha, new_sha, base=None, *, run_git=run_git):

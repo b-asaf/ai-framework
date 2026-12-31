@@ -23,7 +23,7 @@ SECRETS = [
 ]
 REDIRECTS = ["Write-Output hi > out.txt", "Get-Content a.txt > b.txt", "Get-Content a.txt >> b.txt"]
 GIT_WRITES = ["git push origin x", "git merge x", "git rebase x", "git reset --hard", "git branch -D x"]
-BRANCH_AND_COMMIT = ["git checkout -b x", "git commit -m x"]
+BRANCH_AND_COMMIT = ["git switch --create x", "git switch main", "git commit -m x"]
 INSTALLS = ["npm install lodash", "npx depcheck"]
 
 

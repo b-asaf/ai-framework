@@ -17,7 +17,7 @@ CATALOG = "execution/policy.json"
 # Rules that the real opencode.json must keep. The last matching rule wins, so each
 # deny has to come after the allow it narrows (for example git branch -D after git branch *).
 ALLOWED = ["git status", "git log -1", "git diff HEAD", "git branch", "git branch x",
-           "git checkout -b x", "git switch -c x"]
+           "git checkout -b x", "git switch -c x", "git switch --create x"]
 DENIED = ["git branch -d *", "git branch -D *", "git branch --delete *", "git commit *",
           "git push*", "git merge *", "git rebase *", "git reset *",
           "gh pr ready*", "gh pr merge*", "gh pr create*", "glab mr merge*", "glab mr create*"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run JFrog Xray for a repository that configured it (DEC-062).
 
-.ai-framework.json: {"xray": {"url": "https://<company>.jfrog.io", "watches": ["<watch>"]}}
+.ai-framework.json: {"xray": {"url": "https://artifactory.<company>.co.il/", "watches": ["<watch>"]}}
 STATUS: WAIVED (not configured), PASS, VIOLATIONS or ERROR. A configured scan that cannot run is never waived.
 The access token stays in the JFrog CLI's own configuration (`jf c add`); this script never reads it.
 """

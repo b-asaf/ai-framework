@@ -12,7 +12,7 @@ description: JFrog Xray dependency scan. The gatekeeper runs it through scripts/
 - **Configured by the developer** in the project's `.ai-framework.json`. Never fill these in yourself:
 
 ```json
-"xray": { "url": "https://<company>.jfrog.io", "watches": ["<watch name>"] }
+"xray": { "url": "https://artifactory.<company>.co.il/", "watches": ["<watch name>"] }
 ```
 
 The developer also runs `jf c add` once per machine for that url. The token never goes into a file of the project or a chat.

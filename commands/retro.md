@@ -34,6 +34,8 @@ marked `project` or `framework`. None is a valid result.
 
 ## 3. After the developer picks
 
-A `project` proposal goes through the normal task flow. A `framework` proposal is written as a short
-note for the developer to take to the framework repository. That repository is public: the note holds
-no project, company or person names, no paths, no code from the project and no secrets.
+A `project` proposal goes through the normal task flow. A `framework` proposal is a short note printed
+in your reply, for the developer to take to the framework repository. Create no file, branch, commit or
+pull request for it, and never work in the framework's own folder: your tools run from it. That
+repository is public: the note holds no project, company or person names, no paths, no code from the
+project and no secrets.

@@ -14,7 +14,11 @@ permission:
     "git remote get-url *": allow
     "git branch": allow
     "git branch *": allow
-    "git checkout -b *": allow
+    "git switch *": allow
+    "git switch -*": deny
+    "git switch * -*": deny
+    "git switch --create *": allow
+    "git switch --create * -*": deny
     "git add *": allow
     "git commit *": allow
     "git config ai-framework.provider *": ask
@@ -210,7 +214,7 @@ Before opening any branch, confirm the architect's PR breakdown is agreed:
 ### Step 4 — Branch
 Create the branch for the **current PR** automatically, with no confirmation wait
 (see AGENTS.md Check 2). Every PR gets its own new branch:
-- Run `git checkout -b <prefix>/<descriptive-name> [<source>]`, where `<source>` is the branch the developer chose in Step 1 (leave it out to branch from the current branch), then tell the developer:
+- Run `git switch --create <prefix>/<descriptive-name> [<source>]` (an existing branch: `git switch <branch>`; never a form that resets or forces one), where `<source>` is the branch the developer chose in Step 1 (leave it out to branch from the current branch), then tell the developer:
 > "Created branch `<prefix>/<descriptive-name>`."
 Only proceed to Step 5 once the branch is settled.
 If the new branch started from a different branch than the one that was checked out, run the graph update from Step 1 again.
