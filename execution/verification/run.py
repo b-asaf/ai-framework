@@ -123,7 +123,9 @@ def _read_per_ref_checks(ctx):
         except ctx.dependency_change.DependencyChangeError as error:
             violations.append(_fail_closed("dependency_change", f"{branch}: {error}"))
         else:
-            per_ref_changed_paths[branch] = changed_paths
+            per_ref_changed_paths[branch] = ctx.dependency_change.dependency_paths(
+                changed_paths, old_sha, new_sha, base, run_git=ctx.dc_run_git
+            )
             per_ref_commit_messages[branch] = commit_messages
 
         try:

@@ -49,7 +49,7 @@ branch with the project's base branch
 
 - **On the base branch:** create the branch automatically, no approval needed:
   1. Derive the branch name: `<prefix>/<task-name>`.
-  2. Run `git checkout -b <prefix>/<task-name>` immediately.
+  2. Run `git switch --create <prefix>/<task-name>` immediately.
   3. Tell the developer, after the fact (not a question, just a note):
      > "Created branch `<prefix>/<task-name>`."
 - **On any other branch** (for example the branch created for the previous task): only the orchestrator
@@ -64,7 +64,7 @@ branch with the project's base branch
     > same PR. Should this task get a new branch from `<base>` (recommended) or from
     > `<current>`?"
   Then act on the answer without asking again: run
-  `git checkout -b <prefix>/<task-name> <source>`.
+  `git switch --create <prefix>/<task-name> <source>`.
 - **Quick lane (`/quick`):** only the developer can declare it. On the base branch create the branch as
   above, with a `fix/` or `chore/` prefix. On any other branch the work stays on the current branch:
   nothing is created and nothing is asked. The orchestrator tells the developer "Working on `<current>`."
@@ -136,7 +136,7 @@ Rules:
 <rule id="1" name="git-permissions">
 **Allowed (run freely, no developer approval needed):**
 `git status`, `git log`, `git diff`, `git branch`,
-`git checkout -b` (auto-created per Check 2),
+`git switch --create` (auto-created per Check 2), `git switch <existing-branch>`,
 `git add`, `git commit` — auto-run as the completion sequence per Check 4.
 Pushing and opening the PR/MR happen **only** through the `pr-provider`
 script (`scripts/open-draft-pr.py`), which detects GitHub / GitLab / Azure
