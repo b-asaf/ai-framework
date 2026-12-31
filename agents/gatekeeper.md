@@ -21,6 +21,8 @@ permission:
     "git diff*auth.json*": deny
     "git log*auth.json*": deny
     "git *--output*": deny
+    "python *scripts*xray-scan.py*": allow
+    "python3 *scripts*xray-scan.py*": allow
     "* > *": deny
     "*>>*": deny
   edit: deny
@@ -47,7 +49,7 @@ update — the orchestrator performs the write.
 
 ## Load when relevant (conditional)
 
-- `xray-scanning` — when the PR touches dependencies or build artifacts
+- `xray-scanning` — when the PR touches dependencies
 - `localization` — when the PR contains UI text or CSS layout
 
 ## Decided in code, not on this checklist
@@ -90,9 +92,7 @@ If the summary has no lane line, or says `Lane: regular`, apply every item as wr
 ### Static analysis & security
 
 - [ ] `@code-reviewer`'s Stage 1 static analysis (lizard complexity, jscpd duplication) reported no violation on the changed files
-- [ ] `@code-reviewer`'s Stage 1 Xray scan reported zero issues with CVSS >= 8
-- [ ] Any Xray blocker found was resolved and scan was rerun with clean result
-- [ ] Xray warnings (CVSS < 8) are present in the report (informational — do not block)
+- [ ] Xray: if the diff changes a dependency manifest or lockfile, run `python "$HOME/.config/opencode/scripts/xray-scan.py" --repo <repo>` once (see `xray-scanning`). `WAIVED` and `PASS` pass. `VIOLATIONS` fails only for a package this PR adds or changes. `ERROR` fails: report it to the developer, do not rerun an agent
 
 ### Code review
 
@@ -135,7 +135,7 @@ by reading files again.
 ### Spec compliance        ✅ / ❌
 ### Branch policy          ✅ / ❌
 ### Static analysis        ✅ / ❌
-### Security (Xray)        ✅ / ❌ / ⚠️ warnings only
+### Security (Xray)        ✅ / ❌ / waived (not configured)
 ### Code review            ✅ / ❌
 ### Coverage               ✅ / ❌
 ### Documentation          ✅ / ❌

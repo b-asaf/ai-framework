@@ -250,7 +250,8 @@ no writes outside the working directory. The environment is intentionally isolat
 If a task requires external access, stop and flag it to the developer. The one exception is the framework's own
 provider scripts (`scripts/open-draft-pr.py`, `scripts/provider-access.py`, `scripts/provider-write.py`): they call only the git host of this
 repository (or a known host the developer named), through code that never prints a token. An agent never makes
-such a call itself.
+such a call itself. `scripts/xray-scan.py` is the other exception: it sends the dependency list to the JFrog server the developer
+configured (see `xray-scanning`).
 </rule>
 
 <rule id="13" name="no-routine-narration">

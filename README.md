@@ -415,6 +415,14 @@ A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change
 
 **Git host access:** `first-run` runs `scripts/provider-access.py check` for each repository. It finds the provider (GitHub, GitLab, Azure DevOps) from the `origin` remote, or from a URL you put in the prompt (only the remote's host or `github.com`, `dev.azure.com`, `*.visualstudio.com` and `gitlab.com` are accepted), reads your token from an environment variable (`GITHUB_TOKEN` or `GH_TOKEN`; `ADO_PAT` or `AZURE_DEVOPS_EXT_PAT`; `GITLAB_TOKEN`) and makes one read-only call to prove it works. It never prints the token and never asks for it in the chat: if the variable is missing, first-run tells you its name, the scopes to give the token and how to set it in your own terminal, and you restart OpenCode. The check writes nothing on the git host. Commenting on another pull request is a separate script, `scripts/provider-write.py comment`, that always asks you first (OpenCode prompts before it runs): the text is a file, `--dry-run` shows it without sending anything, and today it works for Azure DevOps only. The same holds for work items: `scripts/provider-access.py workitem --id N` reads the title, description and acceptance criteria of one item (no prompt; people and comments are not printed), and `scripts/provider-write.py workitem set-state` changes its state only after you approve the prompt, and only to a state that the item's own type has. When your prompt names a work item, the orchestrator reads it before the spec.
 
+**Xray scan (optional):** add to the project's `.ai-framework.json`, then run `jf c add` once on your machine for the same url:
+
+```json
+"xray": { "url": "https://<company>.jfrog.io", "watches": ["<watch name>"] }
+```
+
+The gatekeeper scans when a PR changes dependencies. With any field empty or missing the scan is waived. Once both are filled, a scan that cannot run fails the gate.
+
 **Running `/retro` - learning from a session:**
 
 It is manual: no hook or agent runs it, so run it at the end of a session that was harder than it should have been, or after a review whose findings you want recorded. Type `/retro` in that session. It runs as `build`.
@@ -564,7 +572,7 @@ action from you — just open a project and start a task.
 | `readability-cognitive-load` | Any implementation or review task                                                                                                                                                        |
 | `linting-tools`              | code-reviewer                                                                                                                            |
 | `testing-strategy`           | qa                                                                                                                                       |
-| `xray-scanning`              | code-reviewer                                                                                                                            |
+| `xray-scanning`              | gatekeeper                                                                                                                               |
 
 ### Skills — auto-triggered by context budget (Rule 14)
 

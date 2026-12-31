@@ -6,7 +6,7 @@ description: How to detect, run, and interpret linting and formatting tools. All
 ## Quick reference
 
 - **Run only configured tools** — never install or suggest a new one
-- **Run order:** formatter → linter → static analysis → IDE static analysis → SonarQube → JFrog Xray
+- **Run order:** formatter → linter → static analysis → IDE static analysis → SonarQube
 - **Auto-fix first**, then report only violations auto-fix cannot resolve
 - **If tool unreachable** (SonarQube, Klocwork): report and skip, do not fail pipeline
 - **Details:** frontend tools → `references/frontend-tools.md`, backend tools → `references/backend-tools.md`
@@ -25,7 +25,6 @@ Run only what is already configured. Never install, suggest, or add a tool.
 2. **Linter** — ESLint / Biome lint / Checkstyle / PMD / ktlint check
 3. **Static analysis** — SpotBugs / Detekt / Klocwork
 4. **SonarQube** — if detected and reachable
-5. **JFrog Xray** — always last (see `xray-scanning` skill)
 
 ## Auto-fix policy
 Run auto-fix first. Report only violations that auto-fix cannot resolve — those route back to the implementation agent.
