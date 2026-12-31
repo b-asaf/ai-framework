@@ -510,7 +510,7 @@ A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change
 **Xray scan (optional):** add to the project's `.ai-framework.json`, then run `jf c add` once on your machine for the same url:
 
 ```json
-"xray": { "url": "https://<company>.jfrog.io", "watches": ["<watch name>"] }
+"xray": { "url": "https://artifactory.<company>.co.il/", "watches": ["<watch name>"] }
 ```
 
 The gatekeeper scans when a PR changes dependencies. With any field empty or missing the scan is waived. Once both are filled, a scan that cannot run fails the gate.
