@@ -2,6 +2,7 @@
 import contextlib
 import io
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,12 +10,17 @@ from pathlib import Path
 from execution.verification import hook
 from execution.verification.checks import diff_size
 
+HOOK = Path(__file__).resolve().parents[1] / "execution" / "verification" / "hook.py"
+
 
 class AlignmentTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.repo = Path(folder.name)
+        # Never the developer's own hooks: `git init` copies the installed ones into a new repository.
+        self.hooks = self.repo / ".test-hooks"
+        self.hooks.mkdir()
         self.git("init", "-q", "-b", "main")
         self.commit("a.txt", "start\n")
         self.git("switch", "-q", "--create", "feature")
@@ -25,7 +31,7 @@ class AlignmentTest(unittest.TestCase):
         self.git("switch", "-q", "feature")
 
     def git(self, *args: str, check: bool = True) -> str:
-        identity = ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "core.autocrlf=false"]
+        identity = ["-c", f"core.hooksPath={self.hooks.as_posix()}", "-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "core.autocrlf=false"]
         done = subprocess.run(["git", *identity, *args], cwd=self.repo, capture_output=True, text=True, check=check)
         return done.stdout
 
@@ -60,6 +66,16 @@ class AlignmentTest(unittest.TestCase):
         self.git("merge", "-q", "other", check=False)
         self.commit("a.txt", "both\n")
         self.assertEqual(self.lines(), 3)  # the two own lines and the resolved one
+
+    def test_a_real_merge_passes_the_commit_hook_of_this_checkout(self) -> None:
+        script = self.hooks / "commit-msg"
+        script.write_text(f'#!/bin/sh\nexec "{Path(sys.executable).as_posix()}" "{HOOK.as_posix()}" commit-msg "$1"\n',
+                          encoding="utf-8", newline="\n")
+        script.chmod(0o755)
+        self.git("merge", "-q", "--no-edit", "other")
+        self.assertIn("Merge branch", self.git("log", "-1", "--format=%s"))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("commit", "-q", "--allow-empty", "-m", "Merge without a merge")
 
     def test_a_merge_keeps_the_message_of_git(self) -> None:
         message = self.repo / "MSG"
