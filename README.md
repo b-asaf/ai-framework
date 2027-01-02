@@ -49,33 +49,57 @@ Install once. Open any project folder. Framework is active.
 | `GITHUB_TOKEN`, `ADO_PAT` environment variables | Tokens for pull requests and work items |
 | JFrog CLI configuration (`jf c add`) | JFrog server and access token |
 
-**In each project repository:**
+**In each repository:**
 
 | Location | What it holds |
 | --- | --- |
-| `.ai-framework.json` | The project's settings, below |
+| `.ai-framework.json` | The repository's settings |
 | `.ai-framework/` | Generated files; `project-overview/stack.md` lists the stack and the project's own skills and docs |
+
+### Settings levels
+
+A `.ai-framework.json` can sit at three levels. **The closest one that names a key wins**; leave a key out to inherit it. An empty value counts: `"watches": []` in a repo turns Xray off there.
+
+| Level | File | What it may set |
+| --- | --- | --- |
+| Repo | in the repository | everything |
+| Project | the nearest folder above the repository, such as a workspace folder | the settings marked "project" below |
+| User | `~/.ai-framework.json` | personal preferences only, so it cannot loosen a repository's checks |
+
+Without the two upper files, only the repository's file applies. Permissions, secret protection, no push to `main` and draft-only PRs cannot be configured. To see what applies and where it comes from:
+
+```bash
+python ~/.config/opencode/scripts/show-settings.py --repo <path>
+```
 
 <details>
 <summary>Every <code>.ai-framework.json</code> setting</summary>
 
-| Key | Meaning | Default |
-| --- | --- | --- |
-| `lint`, `format`, `test` | Commands run before a push; at least one is needed | written by first-run |
-| `coverage.minChangedLines` | Minimum coverage of changed lines; 0 means none | 90 |
-| `maxDiffLines` | Size limit of a branch | 400 |
-| `reviewCycles` | Fixes of one finding before the orchestrator asks you | 2 |
-| `diffBaseBranch` | The branch changes are compared with | written by first-run when needed |
-| `generatedDir` | Folder for generated files | `.ai-framework` |
-| `xray.url`, `xray.watches` | Xray scan; waived while either is empty | not set |
+| Key | Meaning | Set at | Default |
+| --- | --- | --- | --- |
+| `lint`, `format`, `test` | Commands run before a push; at least one is needed | repo | written by first-run |
+| `diffBaseBranch` | The branch changes are compared with | repo | written by first-run when needed |
+| `generatedDir` | Folder for generated files | repo | `.ai-framework` |
+| `maxDiffLines` | Size limit of a branch | project, repo | 400 |
+| `coverage.minChangedLines` | Minimum coverage of changed lines; 0 means none | project, repo | 90 |
+| `reviewCycles` | Fixes of one finding before the orchestrator asks you | project, repo | 2 |
+| `quickLane.maxFiles`, `quickLane.maxLines` | Limits of the quick lane | project, repo | 3, 60 |
+| `xray.url`, `xray.watches` | Xray scan; waived while either is empty | project, repo | not set |
+| `workItem.autoState` | Move a work item's state as the work moves | user, project, repo | `true` |
+
+A project file for repositories that share a limit and a scan server:
 
 ```json
 {
-  "lint": "npm run lint",
-  "format": "npm run format",
-  "test": "npm test",
-  "xray": { "url": "", "watches": [] }
+  "maxDiffLines": 600,
+  "xray": { "url": "https://artifactory.<company>.co.il/", "watches": ["<watch name>"] }
 }
+```
+
+A personal file that stops automatic work item changes:
+
+```json
+{ "workItem": { "autoState": false } }
 ```
 
 </details>
@@ -507,7 +531,7 @@ A branch stays under `maxDiffLines` in `.ai-framework.json` (default 400; change
 
 **Git host access:** `first-run` runs `scripts/provider-access.py check` for each repository. It finds the provider (GitHub, GitLab, Azure DevOps) from the `origin` remote, or from a URL you put in the prompt (only the remote's host or `github.com`, `dev.azure.com`, `*.visualstudio.com` and `gitlab.com` are accepted), reads your token from an environment variable (`GITHUB_TOKEN` or `GH_TOKEN`; `ADO_PAT` or `AZURE_DEVOPS_EXT_PAT`; `GITLAB_TOKEN`) and makes one read-only call to prove it works. It never prints the token and never asks for it in the chat: if the variable is missing, first-run tells you its name, the scopes to give the token and how to set it in your own terminal, and you restart OpenCode. The check writes nothing on the git host. Commenting on another pull request is a separate script, `scripts/provider-write.py comment`, that always asks you first (OpenCode prompts before it runs): the text is a file, `--dry-run` shows it without sending anything, and today it works for Azure DevOps only. The same holds for work items: `scripts/provider-access.py workitem --id N` reads the title, description and acceptance criteria of one item (no prompt; people and comments are not printed), and `scripts/provider-write.py workitem set-state` changes its state only after you approve the prompt, and only to a state that the item's own type has. When your prompt names a work item, the orchestrator reads it before the spec.
 
-**Xray scan (optional):** add to the project's `.ai-framework.json`, then run `jf c add` once on your machine for the same url:
+**Xray scan (optional):** add to a repo or project `.ai-framework.json` ([levels](#settings-levels)), then run `jf c add` once on your machine for the same url:
 
 ```json
 "xray": { "url": "https://artifactory.<company>.co.il/", "watches": ["<watch name>"] }

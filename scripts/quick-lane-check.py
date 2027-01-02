@@ -27,6 +27,9 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from execution.verification import settings  # noqa: E402
+
 DEFAULT_MAX_FILES = 3
 DEFAULT_MAX_LINES = 60
 RESTRICTED_PATTERNS = (
@@ -54,24 +57,28 @@ def git(repo, *args):
     return result.stdout
 
 
+def quick_settings(repo):
+    """The quickLane block that applies to the repository, checked."""
+    try:
+        config, _ = settings.load(repo)
+    except settings.SettingsError as error:
+        raise CheckError(str(error)) from error
+    quick = config.get("quickLane", {})
+    if not isinstance(quick, dict):
+        raise CheckError("quickLane in .ai-framework.json must be an object")
+    for key in ("maxFiles", "maxLines"):
+        value = quick.get(key)
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 1):
+            raise CheckError(f"quickLane.{key} in .ai-framework.json must be a positive integer")
+    return quick
+
+
 def read_limits(repo, max_files, max_lines):
-    config_path = Path(repo) / ".ai-framework.json"
-    if config_path.is_file():
-        try:
-            config = json.loads(config_path.read_text(encoding="utf-8-sig"))
-        except ValueError as error:
-            raise CheckError(f".ai-framework.json cannot be read: {error}") from error
-        quick = config.get("quickLane", {}) if isinstance(config, dict) else {}
-        if not isinstance(quick, dict):
-            raise CheckError("quickLane in .ai-framework.json must be an object")
-        for key in ("maxFiles", "maxLines"):
-            value = quick.get(key)
-            if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 1):
-                raise CheckError(f"quickLane.{key} in .ai-framework.json must be a positive integer")
-        if max_files is None:
-            max_files = quick.get("maxFiles")
-        if max_lines is None:
-            max_lines = quick.get("maxLines")
+    quick = quick_settings(repo)
+    if max_files is None:
+        max_files = quick.get("maxFiles")
+    if max_lines is None:
+        max_lines = quick.get("maxLines")
     return (max_files or DEFAULT_MAX_FILES, max_lines or DEFAULT_MAX_LINES)
 
 

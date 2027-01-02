@@ -13,6 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from execution.verification.settings import SettingsError, load as load_settings  # noqa: E402
+
 EXIT = {"WAIVED": 0, "PASS": 0, "VIOLATIONS": 1, "ERROR": 2}
 VIOLATIONS = ("securityViolations", "licensesViolations", "operationalRiskViolations")
 
@@ -21,18 +24,13 @@ class ScanError(Exception):
     pass
 
 
-def xray_block(path: Path) -> tuple:
-    try:
-        xray = json.loads(path.read_text(encoding="utf-8")).get("xray") or {}
-        return str(xray.get("url") or "").strip(), xray.get("watches") or []
-    except (OSError, ValueError, AttributeError) as error:
-        raise ScanError(f"cannot read .ai-framework.json: {error}") from None
-
-
-def settings(repo: Path):
+def settings_of(repo: Path):
     """(url, watches), or None when any field is missing or empty."""
-    path = repo / ".ai-framework.json"
-    url, watches = xray_block(path) if path.exists() else ("", [])
+    try:
+        xray = load_settings(repo)[0].get("xray") or {}
+        url, watches = str(xray.get("url") or "").strip(), xray.get("watches") or []
+    except (SettingsError, AttributeError) as error:
+        raise ScanError(f"cannot read the settings: {error}") from None
     if not isinstance(watches, list):
         raise ScanError("xray.watches must be a list of watch names")
     names = [str(w).strip() for w in watches]
@@ -82,7 +80,7 @@ def parse(output: str) -> list:
 
 
 def scan(repo: Path) -> tuple:
-    configured = settings(repo)
+    configured = settings_of(repo)
     if not configured:
         return "WAIVED", ["Xray: waived (not configured)"]
     url, watches = configured
