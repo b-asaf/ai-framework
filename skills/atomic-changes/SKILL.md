@@ -47,12 +47,12 @@ The first three properties require human/agent judgment. The final property is v
 Every HLD must include this table before implementation begins. The developer approves it explicitly.
 
 ```
-| PR | Branch             | Agent(s)  | What it contains              | Depends on |
-|----|--------------------|-----------|-------------------------------|------------|
-| 1  | feat/csv-utility   | @backend  | CSV export utility class only | —          |
-| 2  | feat/csv-endpoint  | @backend  | Export controller + service   | PR 1       |
-| 3  | feat/csv-client    | @frontend | Typed API client for export   | PR 2       |
-| 4  | feat/csv-button    | @frontend | Export button UI wiring       | PR 3       |
+| PR | Branch             | Agent(s)  | What it contains              | Expected files          | Depends on |
+|----|--------------------|-----------|-------------------------------|-------------------------|------------|
+| 1  | feat/csv-utility   | @backend  | CSV export utility class only | export/CsvWriter.java   | —          |
+| 2  | feat/csv-endpoint  | @backend  | Export controller + service   | export/                 | PR 1       |
+| 3  | feat/csv-client    | @frontend | Typed API client for export   | src/api/export.ts       | PR 2       |
+| 4  | feat/csv-button    | @frontend | Export button UI wiring       | src/features/export/    | PR 3       |
 ```
 
 Each row = one branch = one PR = one agent's session.

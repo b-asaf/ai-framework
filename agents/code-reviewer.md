@@ -193,6 +193,7 @@ Do not declare review complete after reading a subset of changed files.
 ### Scope (checked after atomicity)
 Apply when a PR row, a spec or an HLD is given.
 - [ ] The diff matches the PR row and the spec, and is one concern
+- [ ] Every changed file is covered by the row's "Expected files", when it has them. Name each other file; it is BLOCKING unless the listed change needs it (its test, a lockfile)
 - [ ] Every new file, layer, abstraction, configuration seam and test is justified by a distinct responsibility, a required boundary, shown reuse or required behavior
 - [ ] Each "must not happen" line of the HLD holds; cite the file and line that breaks one
 

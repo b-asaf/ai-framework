@@ -27,6 +27,11 @@ Violating the letter of the rule is violating the spirit of the rule. This cuts 
 
 ---
 
+## When a check turns red
+
+- Fix the code. Change a test only when the requirement changed, and say so in your report.
+- Never add a mock, skip a test or loosen an assertion to get past a failure. Stop and report it.
+
 ## The cycle
 
 ```
@@ -130,6 +135,9 @@ In the test, the mock is the specification. If your mock is complex, that's a si
 ## Refactoring rules
 
 Refactor only when tests are green. Never refactor and add behaviour in the same step.
+
+- Code without tests: first write a test that records what it does now, and see it pass.
+- One refactoring at a time, running the tests after each.
 
 Safe refactors (tests must still pass):
 - Rename a variable, method, or class

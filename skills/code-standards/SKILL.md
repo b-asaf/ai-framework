@@ -93,6 +93,7 @@ All code-standards findings fall into one of two categories:
 
 **NON-BLOCKING — advisory, fix when convenient:**
 - Naming improvements (unless actively misleading)
+- A needless layer: a method that only passes a call on, or an abstraction nothing uses
 - Function length borderline cases (22 lines vs 20)
 - Minor comment noise
 - Magic numbers in non-domain code (test helpers, config constants)
