@@ -66,6 +66,8 @@ class FakeRunGitUnit(unittest.TestCase):
                 return "b" * 40 + "\n"
             if argv[0] == "diff":
                 return ""
+            if argv[0] == "rev-list":
+                return ""
             if argv[0] == "log":
                 return ""
             raise AssertionError(f"unexpected git call: {argv}")
@@ -91,6 +93,8 @@ class FakeRunGitUnit(unittest.TestCase):
                 return "b" * 40 + "\n"
             if argv[0] == "diff":
                 return big if "-U0" in argv else ""
+            if argv[0] == "rev-list":
+                return ""
             if argv[0] == "log":
                 return ""
             raise AssertionError(f"unexpected git call: {argv}")

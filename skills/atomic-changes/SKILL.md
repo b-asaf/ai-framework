@@ -170,6 +170,8 @@ SKIP_DIFF_SIZE_CHECK=1 git push
 
 The override affects only the diff-size backstop. It does not bypass protected-branch enforcement.
 
+**Alignment merges (DEC-064):** lines that arrive by merging a branch already on the remote do not count, from any branch to any branch. Conflict resolutions and unpushed branches do. Keep git's default merge message. Never approve or bypass only because of an alignment.
+
 A reviewed exception can also be recorded in the branch itself (DEC-025). One line of a commit message of the branch reads:
 
 ```text

@@ -74,7 +74,11 @@ def measure_branch(repo):
         head = git(["rev-parse", "--verify", "HEAD"]).strip()
         configured = diff_size.read_max_lines(config)
         base = diff_size.read_base(config, run_git=git)
-        lines = diff_size.measure(head, base, run_git=git)
+        branch = git(["rev-parse", "--abbrev-ref", "HEAD"]).strip()
+        notes = []
+        lines = diff_size.measure(head, base, run_git=git, branch=None if branch == "HEAD" else branch, notes=notes)
+        for note in notes:
+            print(f"NOTE: {note}")
         approved, problems = diff_size.read_approvals(head, base, run_git=git)
     except diff_size.DiffSizeError as error:
         raise CheckError(str(error)) from error
