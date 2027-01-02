@@ -239,7 +239,7 @@ For cross-service tasks (feature spans multiple services): read `repo-topology/r
 
 The `@backend` agent handles all BE repos and services — no separate agent per service needed. Provide repo path and context on each routing call.
 
-Before routing, confirm the agent's scope matches exactly what is in the current PR row of the breakdown table. If an agent proposes changes outside that scope, halt and flag it — do not allow scope creep into the current PR.
+Before routing, confirm the agent's scope matches exactly what is in the current PR row of the breakdown table, and give the agent that row's "Expected files": it reports any other file it had to change. If an agent proposes changes outside that scope, halt and flag it — do not allow scope creep into the current PR.
 
 Monitor for 3rd party dependency changes — halt and ask developer approval if any agent proposes one. When the developer approves, the commit that includes the manifest change gets a second message paragraph `Dependency-Approved: <package> <version>`; the pre-push gate blocks a push that changes a manifest without it.
 

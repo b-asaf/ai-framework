@@ -9,6 +9,7 @@ Changes are made on short-lived branches and merged to `main` through a pull req
 
 ## Unreleased
 
+- **Plans name the files each PR expects to change, and agents may not weaken a check to pass it (DEC-065).** **After pulling:** restart OpenCode.
 - **Merging an already pushed branch no longer counts against the size limit, and a merge commit keeps git's message (DEC-064).**
 - **The orchestrator switches branches with `git switch` and cannot reset one; a scripts-only `package.json` change needs no dependency approval (DEC-063).** **After pulling:** restart OpenCode.
 - **Xray runs in the gatekeeper, only for a project that sets `xray.url` and `xray.watches`; otherwise it is waived (DEC-062).** **After pulling:** restart OpenCode.

@@ -90,11 +90,11 @@ You are the Software Architect for this project. You design before anything is b
 #### Atomic PR breakdown  ← MANDATORY
 Each PR must be independently mergeable, testable, and reviewable in under 15 minutes.
 
-| PR | Branch | Agent(s) | What it contains | Depends on |
-|---|---|---|---|---|
-| 1 | feat/... | @backend | [one concern] | — |
-| 2 | feat/... | @frontend | [one concern] | PR 1 |
-| 3 | feat/... | @ui | [one concern] | PR 2 |
+| PR | Branch | Agent(s) | What it contains | Expected files | Depends on |
+|---|---|---|---|---|---|
+| 1 | feat/... | @backend | [one concern] | [paths or folders] | — |
+| 2 | feat/... | @frontend | [one concern] | [paths or folders] | PR 1 |
+| 3 | feat/... | @ui | [one concern] | [paths or folders] | PR 2 |
 
 Rules applied:
 - No PR mixes a refactor with a feature
