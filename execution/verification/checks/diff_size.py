@@ -8,6 +8,7 @@ largest such number (DEC-025). A line that starts that way and is not in this fo
 """
 
 import re
+from collections import Counter
 
 DEFAULT_MAX_DIFF_LINES = 400
 APPROVAL_TRAILER = "Diff-Size-Approved:"
@@ -78,17 +79,22 @@ def _is_meaningful(body):
     return bool(body.strip()) and not _IMPORT_ONLY.match(body)
 
 
-def count_meaningful_lines(diff_text):
-    """Count added and removed lines in `git diff -U0` output, without blank lines and import-only lines."""
-    total, in_hunk = 0, False
+def changed_lines(diff_text):
+    """Counter of (file, sign, text) for the meaningful lines of `git diff -U0` output."""
+    found, path, in_hunk = Counter(), "", False
     for line in diff_text.splitlines():
         if line.startswith("diff --git"):
-            in_hunk = False
+            path, in_hunk = line.rsplit(" b/", 1)[-1], False
         elif line.startswith("@@"):
             in_hunk = True
         elif in_hunk and line[:1] in ("+", "-") and _is_meaningful(line[1:]):
-            total += 1
-    return total
+            found[(path, line[0], line[1:].strip())] += 1
+    return found
+
+
+def count_meaningful_lines(diff_text):
+    """Count added and removed lines in `git diff -U0` output, without blank lines and import-only lines."""
+    return sum(changed_lines(diff_text).values())
 
 
 def _merge_base(new_sha, base, run_git):
@@ -153,12 +159,38 @@ def read_approvals(new_sha, base, *, run_git):
     return largest, problems
 
 
-def measure(new_sha, base, *, run_git):
-    """Meaningful changed lines between the merge-base of `base` and `new_sha`, and `new_sha`. A delete is 0."""
+def _pushed_sources(commit, branch, run_git):
+    """Remote branches, other than the branch's own, that already hold `commit`."""
+    names = run_git(["branch", "-r", "--contains", commit, "--format=%(refname:short)"]).split()
+    return [n for n in names if "/" in n and not n.endswith(("/HEAD", "/" + branch))]
+
+
+def _merged_in(start, new_sha, branch, run_git):
+    """(commit, source) for each pushed branch merged into this one since `start` (DEC-064)."""
+    merges = run_git(["rev-list", "--first-parent", "--merges", "--parents", f"{start}..{new_sha}"])
+    parents = [p for line in merges.splitlines() for p in line.split()[2:]]
+    found = [(p, _pushed_sources(p, branch, run_git)) for p in parents]
+    return [(p, names[0]) for p, names in found if names]
+
+
+def measure(new_sha, base, *, run_git, branch=None, notes=None):
+    """Meaningful changed lines between the merge-base of `base` and `new_sha`, and `new_sha`. A delete is 0.
+
+    With `branch`, lines that came in by merging an already pushed branch do not count: that branch met the
+    limit itself. Lines written while resolving a conflict are not in it, so they count. `notes` receives a
+    line for each merged branch whose commits `base` does not have yet.
+    """
     if not new_sha or set(new_sha) <= {"0"}:
         return 0
-    merge_base = _merge_base(new_sha, base, run_git)
-    return count_meaningful_lines(run_git([*_DIFF_ARGS, merge_base, new_sha, "--"]))
+    start = _merge_base(new_sha, base, run_git)
+    own = changed_lines(run_git([*_DIFF_ARGS, start, new_sha, "--"]))
+    brought = Counter()
+    for commit, source in _merged_in(start, new_sha, branch, run_git) if branch else []:
+        theirs = changed_lines(run_git([*_DIFF_ARGS, _merge_base(commit, start, run_git), commit, "--"]))
+        if notes is not None and run_git(["rev-list", "--count", f"{base}..{commit}"]).strip() != "0":
+            notes.append(f"{sum((own & theirs).values())} lines came from {source}, not yet in {base}: merge it there first")
+        brought |= theirs
+    return sum((own - brought).values())
 
 
 def find_violations(measurements, max_lines, approved=None):

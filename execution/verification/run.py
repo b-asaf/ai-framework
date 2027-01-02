@@ -227,7 +227,11 @@ def _measure_branches(records, base, run_git, diff_size):
     measurements, approved, violations = [], {}, []
     for branch, record in records.items():
         try:
-            lines = diff_size.measure(record.local_sha, base, run_git=run_git)
+            notes = []
+            lines = diff_size.measure(record.local_sha, base, run_git=run_git,
+                                      branch=branch.removeprefix("refs/heads/"), notes=notes)
+            for note in notes:
+                print(f"NOTE diff_size: {note}", file=sys.stderr)
             number, problems = diff_size.read_approvals(record.local_sha, base, run_git=run_git)
         except diff_size.DiffSizeError as error:
             violations.append(_fail_closed("diff_size", f"{branch}: {error}"))

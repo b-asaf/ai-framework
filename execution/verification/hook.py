@@ -53,6 +53,9 @@ def commit_msg(path):
     subject = first_subject(text)
     if subject is not None and SUBJECT.fullmatch(subject):
         return 0
+    merging = (Path(path).parent / "MERGE_HEAD").is_file()
+    if merging and subject is not None and subject.startswith("Merge "):
+        return 0
     return _block(
         "commit-msg",
         "the commit message does not follow the conventional commits format.",
