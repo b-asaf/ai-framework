@@ -39,6 +39,9 @@ import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from execution.verification import settings  # noqa: E402
+
 ACCESS = Path(__file__).resolve().parent / "provider-access.py"
 MAX_TEXT = 10000
 PR_PATH = re.compile(r"^(.*)/pullrequest/(\d+)/?$")
@@ -273,7 +276,18 @@ def new_state(code, data, host, token):
     raise WriteError("REJECTED", hide(refusal_text(code, data, ITEM_HINTS), token), "ado", host)
 
 
+def auto_state_on(repo):
+    """workItem.autoState, true unless a level sets it to false (DEC-066)."""
+    try:
+        block = settings.load(repo or ".")[0].get("workItem", {})
+    except settings.SettingsError as error:
+        raise WriteError("ERROR", str(error), "ado") from None
+    return not (isinstance(block, dict) and block.get("autoState") is False)
+
+
 def run_set_state(args, env):
+    if args.phase and not auto_state_on(args.repo):
+        return ["STATUS: UNCHANGED", "NOTE: workItem.autoState is off; nothing was sent"]
     module = pa.load_provider_module()
     session = pa.open_ado_session(module, args.repo, None, args.remote, env)
     host = session.target["host"]

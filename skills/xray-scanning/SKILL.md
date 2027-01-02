@@ -9,7 +9,7 @@ description: JFrog Xray dependency scan. The gatekeeper runs it through scripts/
 
 - **Who:** the gatekeeper only. Never run `jf` yourself; the script is the one exception to Rule 12.
 - **Run:** `python "$HOME/.config/opencode/scripts/xray-scan.py" --repo <repo>`
-- **Configured by the developer** in the project's `.ai-framework.json`. Never fill these in yourself:
+- **Configured by the developer** in the repo's or project's `.ai-framework.json` (DEC-066). Never fill these in yourself:
 
 ```json
 "xray": { "url": "https://artifactory.<company>.co.il/", "watches": ["<watch name>"] }

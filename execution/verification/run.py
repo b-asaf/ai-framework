@@ -42,23 +42,13 @@ _HINTS = {
 
 
 def _read_config(repo):
-    """Read .ai-framework.json from repo. Missing -> {}. Unparseable -> a violation."""
-    config_path = Path(repo) / CONFIG_NAME
-    if not config_path.is_file():
-        return {}, None
+    """The settings of the repository, its project and the user. Unreadable -> a violation (DEC-066)."""
+    from execution.verification import settings
+
     try:
-        data = json.loads(config_path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError) as error:
-        return {}, {
-            "check": "config",
-            "reason": f"{CONFIG_NAME} cannot be read: {error}",
-        }
-    if not isinstance(data, dict):
-        return {}, {
-            "check": "config",
-            "reason": f"{CONFIG_NAME} must be a JSON object, got {type(data).__name__}",
-        }
-    return data, None
+        return settings.load(repo)[0], None
+    except settings.SettingsError as error:
+        return {}, {"check": "config", "reason": str(error)}
 
 
 def _fail_closed(check, reason):
